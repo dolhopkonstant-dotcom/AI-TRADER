@@ -91,7 +91,7 @@
       <span id="statusDot" class="w-3 h-3 rounded-full bg-amber-400"></span>
       <div>
         <h1 class="text-base font-black tracking-wider uppercase text-white leading-none">PO SNIPER AI</h1>
-        <p id="statusSub" class="text-[11px] font-mono text-amber-400 mt-1">НЕТ API КЛЮЧА</p>
+        <p id="statusSub" class="text-[11px] font-mono text-amber-400 mt-1">ВСТАВЬТЕ КЛЮЧ В НАСТРОЙКАХ</p>
       </div>
     </div>
     <button onclick="openSettings()" class="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 active:scale-95 transition">
@@ -215,14 +215,14 @@
       <div class="mt-4 space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">Gemini API Key</label>
-          <input id="apiKeyInput" type="text" placeholder="AIzaSy..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
+          <input id="apiKeyInput" type="text" placeholder="Вставьте ключ из AI Studio..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">Модель</label>
           <select id="modelSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Рекомендуемая)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (Глубокий анализ)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (По умолчанию)</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash (Расширенная)</option>
           </select>
         </div>
 
@@ -235,7 +235,7 @@
         </div>
       </div>
 
-      <button onclick="saveSettings()" class="mt-5 w-full py-3.5 rounded-xl bg-emerald-600 font-black text-xs uppercase tracking-wider text-white">Сохранить</button>
+      <button onclick="saveSettings()" class="mt-5 w-full py-3.5 rounded-xl bg-emerald-600 font-black text-xs uppercase tracking-wider text-white">СОХРАНИТЬ</button>
     </div>
   </div>
 
@@ -243,12 +243,18 @@
     let marketType = 'REAL';
     let currentImageBase64 = null;
     let currentMimeType = 'image/jpeg';
-    let history = JSON.parse(localStorage.getItem('po_sniper_v2_history') || '[]');
+    let history = JSON.parse(localStorage.getItem('po_sniper_v3_history') || '[]');
     let lastEntryId = null;
 
-    document.getElementById('apiKeyInput').value = localStorage.getItem('po_gemini_key') || '';
-    document.getElementById('modelSelect').value = localStorage.getItem('po_gemini_model') || 'gemini-2.5-flash';
+    const savedKey = localStorage.getItem('po_gemini_key') || '';
+    const savedModel = localStorage.getItem('po_gemini_model') || 'gemini-3.5-flash-lite';
     const savedThr = localStorage.getItem('po_gemini_threshold') || '78';
+
+    document.getElementById('apiKeyInput').value = savedKey;
+    document.getElementById('modelSelect').value =
+      (savedModel === 'gemini-3.5-flash-lite' || savedModel === 'gemini-3.5-flash')
+        ? savedModel
+        : 'gemini-3.5-flash-lite';
     document.getElementById('thresholdRange').value = savedThr;
     document.getElementById('rangeVal').innerText = savedThr + '%';
 
@@ -259,7 +265,7 @@
       const key = (localStorage.getItem('po_gemini_key') || '').trim();
       const dot = document.getElementById('statusDot');
       const sub = document.getElementById('statusSub');
-      if (key.startsWith('AIza') && key.length > 20) {
+      if (key.length > 15) {
         dot.className = 'w-3 h-3 rounded-full bg-emerald-400';
         sub.innerText = 'GEMINI VISION READY';
         sub.className = 'text-[11px] font-mono text-emerald-400 mt-1';
@@ -341,7 +347,7 @@
       btnText.innerText = 'АНАЛИЗ ГРАФИКА...';
       document.getElementById('errorBox').classList.add('hidden');
 
-      const model = localStorage.getItem('po_gemini_model') || 'gemini-2.5-flash';
+      const model = localStorage.getItem('po_gemini_model') || 'gemini-3.5-flash-lite';
       const threshold = parseInt(localStorage.getItem('po_gemini_threshold') || '78', 10);
 
       const prompt = `Ты — строгий торговый алгоритм анализа графиков TradingView для Pocket Option.
@@ -380,6 +386,9 @@
 
         if (!response.ok) {
           const apiMsg = data?.error?.message || `HTTP ${response.status}`;
+          if (response.status === 401) {
+            throw new Error(`Ошибка авторизации (401): ${apiMsg}. Проверь ключ в настройках.`);
+          }
           if (apiMsg.toLowerCase().includes('location') || response.status === 403) {
             throw new Error(`Региональный блок Google API (${response.status}): включи VPN/прокси, через который открывал AI Studio.`);
           }
@@ -461,7 +470,7 @@
       lastEntryId = entry.id;
       history.unshift(entry);
       if (history.length > 40) history.pop();
-      localStorage.setItem('po_sniper_v2_history', JSON.stringify(history));
+      localStorage.setItem('po_sniper_v3_history', JSON.stringify(history));
       renderHistory();
     }
 
@@ -469,7 +478,7 @@
       const item = history.find(h => h.id === lastEntryId);
       if (item) {
         item.outcome = status;
-        localStorage.setItem('po_sniper_v2_history', JSON.stringify(history));
+        localStorage.setItem('po_sniper_v3_history', JSON.stringify(history));
         renderHistory();
         document.getElementById('tradeOutcomeBar').classList.add('hidden');
       }
@@ -477,7 +486,7 @@
 
     function clearHistory() {
       history = [];
-      localStorage.removeItem('po_sniper_v2_history');
+      localStorage.removeItem('po_sniper_v3_history');
       renderHistory();
     }
 
