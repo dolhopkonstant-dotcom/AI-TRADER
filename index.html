@@ -77,7 +77,7 @@
     <div class="header">
       <div>
         <h1 class="title">PO SNIPER • 5 СТРАТЕГИЙ</h1>
-        <div id="statusSub" class="sub">ИНИЦИАЛИЗАЦИЯ...</div>
+        <div id="statusSub" class="sub">КОЛЕНО 1/3 • ГОТОВО</div>
       </div>
       <button type="button" id="openSetBtn" class="btn">НАСТРОЙКИ</button>
     </div>
@@ -101,7 +101,7 @@
         <div class="box"><div class="lbl" style="margin:0;">КОЛЕНО</div><div id="stepOut" class="num" style="color:#38bdf8;">1 / 3</div></div>
         <div class="box"><div class="lbl" style="margin:0;">ПРОФИТ</div><div id="profitOut" class="num" style="color:#fff;">0.0%</div></div>
       </div>
-      <div id="goalInfo" style="margin-top:8px;font-size:11px;color:#94a3b8;font-family:monospace;">Цель +15%: 1150</div>
+      <div id="goalInfo" style="margin-top:8px;font-size:11px;color:#94a3b8;font-family:monospace;">Цель +15%: 1150 (сейчас 1000)</div>
       <div id="stopBanner" style="display:none;margin-top:10px;padding:10px;border-radius:10px;background:#450a0a;color:#fecdd3;font-size:12px;">
         <div id="stopText"></div>
         <button type="button" id="resetDayBtn" class="btn btn-green" style="margin-top:8px;">НОВЫЙ ДЕНЬ / СБРОС</button>
@@ -158,7 +158,7 @@
       <div id="logBox" style="margin-top:8px;font-size:12px;color:#94a3b8;">Пока пусто</div>
     </div>
 
-    <div id="dbgBox" class="dbg">READY</div>
+    <div id="dbgBox" class="dbg">READY • gemini-3.5-flash-lite</div>
   </div>
 
   <div id="setModal" class="modal">
@@ -181,245 +181,235 @@
   </div>
 
   <script>
-    (function () {
-      var store = {};
-      function g(k, d) {
-        try { var v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) {}
-        return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : (d || '');
-      }
-      function s(k, v) {
-        store[k] = String(v);
-        try { window.localStorage.setItem(k, String(v)); } catch (e) {}
-      }
-      function $(id) { return document.getElementById(id); }
-      function dbg(msg) { if ($('dbgBox')) $('dbgBox').textContent = msg; }
-      function err(msg) {
-        if ($('errBox')) { $('errBox').textContent = msg; $('errBox').style.display = 'block'; }
-        dbg('ERR: ' + msg);
-      }
-      window.onerror = function (m) { err(m); };
+    var apiKey = '';
+    var modelName = 'gemini-3.5-flash-lite';
+    var payRate = 0.82;
+    var market = 'REAL';
+    var strat = 'TREND_MA';
+    var startBal = 1000;
+    var curBal = 1000;
+    var step = 1;
+    var lossSum = 0;
+    var locked = false;
+    var lockKind = '';
+    var imgB64 = null;
+    var imgMime = 'image/jpeg';
+    var lastStake = 10;
+    var lastStep = 1;
 
-      var DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-      function sanitizeModel(val) {
-        if (!val || val.indexOf('2.5') !== -1 || val.indexOf('1.5') !== -1) return DEFAULT_MODEL;
-        return val;
-      }
+    function byId(id) { return document.getElementById(id); }
+    function setDbg(t) { if (byId('dbgBox')) byId('dbgBox').textContent = t; }
+    function showErr(t) {
+      if (byId('errBox')) { byId('errBox').textContent = t; byId('errBox').style.display = 'block'; }
+      setDbg('ERR: ' + t);
+    }
 
-      var activeModel = sanitizeModel(g('po_model_v3', DEFAULT_MODEL));
-      s('po_model_v3', activeModel);
+    function calcStake(n) {
+      var base = Math.max(1, Math.round(startBal * 0.01 * 100) / 100);
+      if (n <= 1) return base;
+      var need = (lossSum + base * 0.35) / payRate;
+      var val = Math.max(base * 1.8, need);
+      if (val > curBal * 0.25) val = curBal * 0.25;
+      return Math.max(1, Math.round(val * 100) / 100);
+    }
 
-      var market = 'REAL';
-      var strat = 'TREND_MA';
-      var startBal = parseFloat(g('po_start', '1000')) || 1000;
-      var curBal = parseFloat(g('po_cur', String(startBal)));
-      if (!isFinite(curBal)) curBal = startBal;
-      var step = parseInt(g('po_step', '1'), 10) || 1;
-      if (step < 1) step = 1;
-      if (step > 3) step = 3;
-      var lossSum = parseFloat(g('po_loss', '0')) || 0;
-      var locked = g('po_lock', '') === '1';
-      var lockKind = g('po_lkind', '');
-      var imgB64 = null;
-      var imgMime = 'image/jpeg';
-      var lastStake = 10;
-      var lastStep = 1;
+    function updateView() {
+      var st = calcStake(step);
+      var pct = startBal > 0 ? ((curBal - startBal) / startBal) * 100 : 0;
+      var goal = Math.round(startBal * 1.15 * 100) / 100;
 
-      function payout() {
-        var p = parseFloat(g('po_pay', '0.82'));
-        return (isFinite(p) && p > 0.3 && p < 1) ? p : 0.82;
-      }
-      function stakeFor(stNum) {
-        var base = Math.max(1, Number((startBal * 0.01).toFixed(2)));
-        if (stNum <= 1) return base;
-        var need = (lossSum + base * 0.35) / payout();
-        return Number(Math.max(1, Math.min(curBal * 0.25, Math.max(base * 1.8, need))).toFixed(2));
-      }
-      function saveAll() {
-        s('po_start', startBal); s('po_cur', curBal); s('po_step', step);
-        s('po_loss', lossSum); s('po_lock', locked ? '1' : '0'); s('po_lkind', lockKind);
+      if (byId('stakeOut')) byId('stakeOut').textContent = locked ? 'СТОП' : String(st);
+      if (byId('stepOut')) byId('stepOut').textContent = step + ' / 3';
+      if (byId('profitOut')) byId('profitOut').textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+      if (byId('goalInfo')) byId('goalInfo').textContent = 'Цель +15%: ' + goal + ' (сейчас ' + curBal + ')';
+
+      if (byId('statusSub')) {
+        if (locked) byId('statusSub').textContent = lockKind === 'GOAL' ? 'ЦЕЛЬ +15% • СТОП' : '3 КОЛЕНА • СТОП';
+        else byId('statusSub').textContent = 'КОЛЕНО ' + step + '/3 • ' + strat;
       }
 
-      function refreshUI() {
-        var stNow = stakeFor(step);
-        var pct = startBal > 0 ? ((curBal - startBal) / startBal) * 100 : 0;
-        var goalBal = Number((startBal * 1.15).toFixed(2));
-
-        if ($('balInput') && document.activeElement !== $('balInput')) $('balInput').value = String(curBal);
-        if ($('stakeOut')) $('stakeOut').textContent = locked ? 'СТОП' : String(stNow);
-        if ($('stepOut')) $('stepOut').textContent = step + ' / 3';
-        if ($('profitOut')) $('profitOut').textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
-        if ($('goalInfo')) $('goalInfo').textContent = 'Цель +15%: ' + goalBal + ' (сейчас ' + curBal + ')';
-
-        if ($('statusSub')) {
-          if (locked) $('statusSub').textContent = lockKind === 'GOAL' ? 'ЦЕЛЬ +15% • СТОП' : '3 КОЛЕНА • СТОП';
-          else $('statusSub').textContent = 'КОЛЕНО ' + step + '/3 • ' + strat;
-        }
-
-        if ($('stopBanner')) {
-          if (locked) {
-            $('stopBanner').style.display = 'block';
-            $('stopText').textContent = lockKind === 'GOAL'
-              ? 'Цель +15% достигнута! Прогнозы остановлены до следующего дня.'
-              : '3 колена закрыты минусом! Серия завершена, прогнозов больше нет.';
-          } else {
-            $('stopBanner').style.display = 'none';
-          }
-        }
-
-        if ($('runBtn')) {
-          if (locked) { $('runBtn').disabled = true; $('runBtn').textContent = 'СЕССИЯ ОСТАНОВЛЕНА'; }
-          else if (imgB64) { $('runBtn').disabled = false; $('runBtn').textContent = 'АНАЛИЗ (КОЛЕНО ' + step + '/3)'; }
-          else { $('runBtn').disabled = true; $('runBtn').textContent = 'ЗАГРУЗИТЕ СКРИНШОТ'; }
+      if (byId('stopBanner')) {
+        byId('stopBanner').style.display = locked ? 'block' : 'none';
+        if (locked && byId('stopText')) {
+          byId('stopText').textContent = lockKind === 'GOAL'
+            ? 'Цель +15% достигнута! Прогнозы остановлены до следующего дня.'
+            : '3 колена закрыты минусом! Серия завершена, прогнозов больше нет.';
         }
       }
 
-      function addLog(txt) {
-        if (!$('logBox')) return;
-        if ($('logBox').textContent === 'Пока пусто') $('logBox').textContent = '';
-        var d = document.createElement('div');
-        d.textContent = txt;
-        d.style.marginTop = '4px';
-        $('logBox').insertBefore(d, $('logBox').firstChild);
+      if (byId('runBtn')) {
+        if (locked) { byId('runBtn').disabled = true; byId('runBtn').textContent = 'СЕССИЯ ОСТАНОВЛЕНА'; }
+        else if (imgB64) { byId('runBtn').disabled = false; byId('runBtn').textContent = 'АНАЛИЗ (КОЛЕНО ' + step + '/3)'; }
+        else { byId('runBtn').disabled = true; byId('runBtn').textContent = 'ЗАГРУЗИТЕ СКРИНШОТ'; }
       }
+    }
 
-      function markOutcome(isWin) {
-        if (isWin) {
-          curBal = Number((curBal + lastStake * payout()).toFixed(2));
-          step = 1; lossSum = 0; locked = false; lockKind = '';
-          if (curBal >= startBal * 1.15) { locked = true; lockKind = 'GOAL'; }
-          addLog('+ ПЛЮС по ставке ' + lastStake + ' (баланс ' + curBal + ')');
-        } else {
-          curBal = Number((curBal - lastStake).toFixed(2));
-          lossSum = Number((lossSum + lastStake).toFixed(2));
-          addLog('- МИНУС на колене ' + lastStep + '/3 (ставка ' + lastStake + ')');
-          if (lastStep >= 3) { locked = true; lockKind = 'STEPS'; step = 3; }
-          else { step = lastStep + 1; }
+    function logMsg(t) {
+      if (!byId('logBox')) return;
+      if (byId('logBox').textContent === 'Пока пусто') byId('logBox').textContent = '';
+      var div = document.createElement('div');
+      div.textContent = t;
+      div.style.marginTop = '4px';
+      byId('logBox').insertBefore(div, byId('logBox').firstChild);
+    }
+
+    if (byId('openSetBtn')) byId('openSetBtn').onclick = function () {
+      if (byId('keyInp')) byId('keyInp').value = apiKey;
+      if (byId('modelSel')) byId('modelSel').value = modelName;
+      if (byId('payInp')) byId('payInp').value = String(payRate);
+      if (byId('setModal')) byId('setModal').className = 'modal open';
+      setDbg('MODAL OPEN');
+    };
+
+    if (byId('closeSetBtn')) byId('closeSetBtn').onclick = function () {
+      if (byId('setModal')) byId('setModal').className = 'modal';
+    };
+
+    if (byId('saveSetBtn')) byId('saveSetBtn').onclick = function () {
+      if (byId('keyInp')) apiKey = (byId('keyInp').value || '').trim();
+      if (byId('modelSel')) {
+        var m = byId('modelSel').value || 'gemini-3.5-flash-lite';
+        modelName = m.indexOf('2.5') !== -1 ? 'gemini-3.5-flash-lite' : m;
+      }
+      if (byId('payInp')) {
+        var p = parseFloat(byId('payInp').value);
+        if (isFinite(p) && p > 0.3 && p < 1) payRate = p;
+      }
+      if (byId('setModal')) byId('setModal').className = 'modal';
+      updateView();
+      setDbg('SAVED • ' + modelName);
+    };
+
+    if (byId('realBtn')) byId('realBtn').onclick = function () {
+      market = 'REAL';
+      byId('realBtn').className = 'btn btn-green';
+      if (byId('otcBtn')) byId('otcBtn').className = 'btn';
+      setDbg('MARKET: REAL');
+    };
+
+    if (byId('otcBtn')) byId('otcBtn').onclick = function () {
+      market = 'OTC';
+      byId('otcBtn').className = 'btn btn-green';
+      if (byId('realBtn')) byId('realBtn').className = 'btn';
+      setDbg('MARKET: OTC');
+    };
+
+    if (byId('setBalBtn')) byId('setBalBtn').onclick = function () {
+      var v = parseFloat(byId('balInput') ? byId('balInput').value : '');
+      if (!isFinite(v) || v <= 0) { showErr('Введите баланс больше 0'); return; }
+      if (byId('errBox')) byId('errBox').style.display = 'none';
+      startBal = v; curBal = v; step = 1; lossSum = 0; locked = false; lockKind = '';
+      updateView();
+      setDbg('BAL: ' + v);
+    };
+
+    var allStrat = document.querySelectorAll('.strat-btn');
+    for (var i = 0; i < allStrat.length; i++) {
+      allStrat[i].onclick = function () {
+        strat = this.getAttribute('data-s');
+        for (var j = 0; j < allStrat.length; j++) {
+          var w = allStrat[j].getAttribute('data-s') === 'QUIET_SCALP' ? 'width:100%;margin-top:8px;' : '';
+          allStrat[j].className = (allStrat[j] === this) ? 'btn strat-btn btn-active' : 'btn strat-btn';
+          allStrat[j].style.cssText = w;
         }
-        saveAll();
-        refreshUI();
-        dbg('OK: ' + (isWin ? 'WIN' : 'LOSS') + ' step=' + step + ' bal=' + curBal);
+        updateView();
+        setDbg('STRAT: ' + strat);
+      };
+    }
+
+    if (byId('fileInp')) byId('fileInp').onchange = function (e) {
+      var f = e && e.target && e.target.files ? e.target.files[0] : null;
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function (ev) {
+        var u = ev.target.result;
+        imgMime = f.type || 'image/jpeg';
+        imgB64 = u.split(',')[1];
+        if (byId('prevImg')) { byId('prevImg').src = u; byId('prevImg').style.display = 'block'; }
+        if (byId('upText')) byId('upText').textContent = 'СКРИН ВЫБРАН';
+        updateView();
+        setDbg('IMG READY');
+      };
+      r.readAsDataURL(f);
+    };
+
+    if (byId('winBtn')) byId('winBtn').onclick = function () {
+      curBal = Math.round((curBal + lastStake * payRate) * 100) / 100;
+      if (byId('balInput')) byId('balInput').value = String(curBal);
+      step = 1; lossSum = 0; locked = false; lockKind = '';
+      if (curBal >= startBal * 1.15) { locked = true; lockKind = 'GOAL'; }
+      logMsg('+ ПЛЮС ' + lastStake + ' (баланс ' + curBal + ')');
+      updateView();
+    };
+
+    if (byId('lossBtn')) byId('lossBtn').onclick = function () {
+      curBal = Math.round((curBal - lastStake) * 100) / 100;
+      if (byId('balInput')) byId('balInput').value = String(curBal);
+      lossSum = Math.round((lossSum + lastStake) * 100) / 100;
+      logMsg('- МИНУС на колене ' + lastStep + '/3 (ставка ' + lastStake + ')');
+      if (lastStep >= 3) { locked = true; lockKind = 'STEPS'; step = 3; }
+      else { step = lastStep + 1; }
+      updateView();
+    };
+
+    function resetSession() {
+      startBal = curBal > 0 ? curBal : 1000;
+      curBal = startBal; step = 1; lossSum = 0; locked = false; lockKind = '';
+      if (byId('balInput')) byId('balInput').value = String(curBal);
+      if (byId('logBox')) byId('logBox').textContent = 'Пока пусто';
+      updateView();
+      setDbg('NEW DAY OK');
+    }
+    if (byId('resetDayBtn')) byId('resetDayBtn').onclick = resetSession;
+    if (byId('clearBtn')) byId('clearBtn').onclick = resetSession;
+
+    if (byId('runBtn')) byId('runBtn').onclick = function () {
+      if (locked || !imgB64) return;
+      if (!apiKey) {
+        if (byId('setModal')) byId('setModal').className = 'modal open';
+        return;
       }
+      if (byId('errBox')) byId('errBox').style.display = 'none';
+      lastStep = step;
+      lastStake = calcStake(step);
+      byId('runBtn').disabled = true;
+      byId('runBtn').textContent = 'АНАЛИЗ...';
+      setDbg('REQ -> ' + modelName);
 
-      function resetDay() {
-        startBal = curBal > 0 ? curBal : 1000;
-        curBal = startBal; step = 1; lossSum = 0; locked = false; lockKind = '';
-        if ($('logBox')) $('logBox').textContent = 'Пока пусто';
-        saveAll();
-        refreshUI();
-        dbg('RESET OK');
-      }
+      var prompt = 'Анализируй скрин графика для Pocket Option. Рынок: ' + market + ', стратегия: ' + strat + ', колено: ' + step + '/3. ' +
+        'Выбери таймфрейм и экспирацию из "1 мин", "5 мин", "10 мин". Направление: "ВВЕРХ", "ВНИЗ" или "ПРОПУСК". ' +
+        'Ответь строго JSON: {"pair":"CAD/JPY","direction":"ВВЕРХ","timeframe":"5 мин","expiry":"5 мин","reason":"коротко"}';
 
-      if ($('openSetBtn')) $('openSetBtn').onclick = function () {
-        if ($('keyInp')) $('keyInp').value = g('po_key', '');
-        if ($('payInp')) $('payInp').value = String(payout());
-        if ($('modelSel')) $('modelSel').value = sanitizeModel(g('po_model_v3', DEFAULT_MODEL));
-        if ($('setModal')) $('setModal').className = 'modal open';
-        dbg('CLICK: openSetBtn');
-      };
-      if ($('closeSetBtn')) $('closeSetBtn').onclick = function () {
-        if ($('setModal')) $('setModal').className = 'modal';
-      };
-      if ($('saveSetBtn')) $('saveSetBtn').onclick = function () {
-        if ($('keyInp')) s('po_key', ($('keyInp').value || '').trim());
-        if ($('modelSel')) {
-          activeModel = sanitizeModel($('modelSel').value);
-          s('po_model_v3', activeModel);
-        }
-        if ($('payInp')) s('po_pay', $('payInp').value);
-        if ($('setModal')) $('setModal').className = 'modal';
-        refreshUI();
-        dbg('SAVED • ' + activeModel);
-      };
+      fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: imgMime, data: imgB64 } }] }],
+          generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+        })
+      }).then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+      }).then(function (res) {
+        if (!res.ok) throw new Error((res.d && res.d.error && res.d.error.message) || 'API error');
+        var raw = res.d.candidates[0].content.parts[0].text.replace(/```json/g, '').replace(/```/g, '').trim();
+        var p = JSON.parse(raw);
+        if (byId('resCard')) byId('resCard').style.display = 'block';
+        if (byId('resPair')) byId('resPair').textContent = (p.pair || 'ASSET') + ' • ' + market;
+        if (byId('resDir')) byId('resDir').textContent = p.direction || 'ПРОПУСК';
+        if (byId('resStake')) byId('resStake').textContent = String(lastStake) + ' (к.' + lastStep + '/3)';
+        if (byId('resTf')) byId('resTf').textContent = p.timeframe || '5 мин';
+        if (byId('resExp')) byId('resExp').textContent = p.expiry || '5 мин';
+        if (byId('resMeta')) byId('resMeta').textContent = p.reason || '';
+        logMsg((p.pair || 'ASSET') + ' -> ' + (p.direction || 'ПРОПУСК') + ' (' + (p.timeframe || '5м') + ')');
+        setDbg('OK • ' + modelName);
+      }).catch(function (e) {
+        showErr(e && e.message ? e.message : String(e));
+      }).finally(function () {
+        updateView();
+      });
+    };
 
-      if ($('realBtn')) $('realBtn').onclick = function () {
-        market = 'REAL'; $('realBtn').className = 'btn btn-green'; $('otcBtn').className = 'btn';
-        dbg('MARKET: REAL');
-      };
-      if ($('otcBtn')) $('otcBtn').onclick = function () {
-        market = 'OTC'; $('otcBtn').className = 'btn btn-green'; $('realBtn').className = 'btn';
-        dbg('MARKET: OTC');
-      };
-
-      if ($('setBalBtn')) $('setBalBtn').onclick = function () {
-        var v = parseFloat($('balInput') && $('balInput').value);
-        if (!isFinite(v) || v <= 0) { err('Введите число больше 0'); return; }
-        startBal = v; curBal = v; step = 1; lossSum = 0; locked = false; lockKind = '';
-        saveAll(); refreshUI();
-        dbg('SET BAL: ' + v);
-      };
-
-      var sBtns = document.querySelectorAll('.strat-btn');
-      for (var i = 0; i < sBtns.length; i++) {
-        sBtns[i].onclick = function () {
-          strat = this.getAttribute('data-s');
-          for (var j = 0; j < sBtns.length; j++) {
-            var isCur = sBtns[j] === this;
-            var w = sBtns[j].getAttribute('data-s') === 'QUIET_SCALP' ? 'width:100%;margin-top:8px;' : '';
-            sBtns[j].className = isCur ? 'btn strat-btn btn-active' : 'btn strat-btn';
-            sBtns[j].style.cssText = w;
-          }
-          refreshUI();
-          dbg('STRAT: ' + strat);
-        };
-      }
-
-      if ($('fileInp')) $('fileInp').onchange = function (e) {
-        var f = e && e.target && e.target.files && e.target.files[0];
-        if (!f) return;
-        var r = new FileReader();
-        r.onload = function (ev) {
-          var url = ev.target.result;
-          imgMime = f.type || 'image/jpeg';
-          imgB64 = url.split(',')[1];
-          if ($('prevImg')) { $('prevImg').src = url; $('prevImg').style.display = 'block'; }
-          if ($('upText')) $('upText').textContent = 'СКРИН ВЫБРАН';
-          refreshUI();
-          dbg('IMG LOADED');
-        };
-        r.readAsDataURL(f);
-      };
-
-      if ($('winBtn')) $('winBtn').onclick = function () { markOutcome(true); };
-      if ($('lossBtn')) $('lossBtn').onclick = function () { markOutcome(false); };
-      if ($('resetDayBtn')) $('resetDayBtn').onclick = resetDay;
-      if ($('clearBtn')) $('clearBtn').onclick = resetDay;
-
-      if ($('runBtn')) $('runBtn').onclick = function () {
-        if (locked || !imgB64) return;
-        var apiKey = g('po_key', '').trim();
-        if (!apiKey) {
-          if ($('setModal')) $('setModal').className = 'modal open';
-          return;
-        }
-        if ($('errBox')) $('errBox').style.display = 'none';
-        lastStep = step;
-        lastStake = stakeFor(step);
-        $('runBtn').disabled = true;
-        $('runBtn').textContent = 'АНАЛИЗ...';
-        var mdl = sanitizeModel(g('po_model_v3', DEFAULT_MODEL));
-        dbg('CALLING ' + mdl + '...');
-        var prompt = 'Анализируй скрин графика для Pocket Option. Рынок: ' + market + ', стратегия: ' + strat + ', колено: ' + step + '/3. ' +
-          'Выбери таймфрейм и экспирацию из "1 мин", "5 мин", "10 мин". Направление: "ВВЕРХ", "ВНИЗ" или "ПРОПУСК". ' +
-          'Ответь строго JSON: {"pair":"CAD/JPY","direction":"ВВЕРХ","timeframe":"5 мин","expiry":"5 мин","reason":"коротко"}';
-
-        fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(mdl) + ':generateContent?key=' + encodeURIComponent(apiKey), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: imgMime, data: imgB64 } }] }],
-            generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
-          })
-        }).then(function (resp) {
-          return resp.json().then(function (d) { return { ok: resp.ok, d: d }; });
-        }).then(function (o) {
-          if (!o.ok) throw new Error((o.d && o.d.error && o.d.error.message) || 'API error');
-          var txt = o.d.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
-          var p = JSON.parse(txt);
-          if ($('resCard')) $('resCard').style.display = 'block';
-          if ($('resPair')) $('resPair').textContent = (p.pair || 'ASSET') + ' • ' + market;
-          if ($('resDir')) $('resDir').textContent = p.direction || 'ПРОПУСК';
-          if ($('resStake')) $('resStake').textContent = String(lastStake) + ' (к.' + lastStep + '/3)';
-          if ($('resTf')) $('resTf').textContent = p.timeframe || '5 мин';
-          if ($('resExp')) $('resExp').textContent = p.expiry || '5 мин';
-          if ($('resMeta')) $('resMeta').textContent = p.reason || '';
-      
+    updateView();
+  </script>
+</body>
+</html>
