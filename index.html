@@ -2,454 +2,423 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
-  <title>PO Sniper - 5 Strategies & Risk Guard</title>
-
+  <title>PO Sniper</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
+    * { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0 16px 40px;
-      background-color: #090d16;
+      padding: 16px 16px 50px;
+      background: #090d16;
       color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      touch-action: manipulation;
+      font-family: Arial, sans-serif;
     }
-    button, label, input, select { touch-action: manipulation; }
-    .app { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; min-height: 100vh; }
+    .app { max-width: 440px; margin: 0 auto; }
     .header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 16px 0; border-bottom: 1px solid #1e293b;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .dot { width: 12px; height: 12px; border-radius: 999px; background: #fbbf24; flex-shrink: 0; }
-    .dot.ok { background: #34d399; }
-    .dot.stop { background: #fb7185; }
-    .title { margin: 0; font-size: 16px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; }
-    .sub { margin: 4px 0 0; font-size: 11px; font-family: monospace; color: #fbbf24; }
-    .sub.ok { color: #34d399; }
-    .sub.stop { color: #fb7185; }
-
-    .gear-btn {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-      font-size: 18px; font-weight: 800;
-    }
-    .gear-btn:active { transform: scale(0.96); }
-
-    .market-switch {
-      margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      padding: 4px; border-radius: 12px; background: #0f172a; border: 1px solid #1e293b;
-    }
-    .market-btn {
-      padding: 11px; border: none; border-radius: 9px; cursor: pointer;
-      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
-      background: transparent; color: #94a3b8;
-    }
-    .market-btn.active-real { background: #059669; color: #fff; }
-    .market-btn.active-otc { background: #4f46e5; color: #fff; }
-
-    .card {
-      margin-top: 12px; background: #111827; border: 1px solid #1f2937;
-      border-radius: 16px; padding: 14px;
-    }
-    .section-title {
-      font-size: 11px; font-weight: 800; text-transform: uppercase;
-      letter-spacing: 0.06em; color: #94a3b8; margin-bottom: 8px;
-    }
-
-    .balance-row {
-      display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
-    }
-    .bal-input {
-      width: 100%; padding: 11px 12px; border-radius: 11px;
-      background: #020617; border: 1px solid #334155; color: #fff;
-      font-size: 15px; font-weight: 800; font-family: monospace;
-    }
-    .bal-apply-btn {
-      padding: 11px 14px; border-radius: 11px; border: 1px solid #10b981;
-      background: rgba(16, 185, 129, 0.16); color: #34d399;
-      font-size: 12px; font-weight: 800; text-transform: uppercase; cursor: pointer;
-    }
-    .bal-grid {
-      margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    }
-    .bal-box {
-      background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 8px 10px;
-    }
-    .bal-lbl { font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase; }
-    .bal-num { margin-top: 3px; font-size: 13px; font-weight: 900; font-family: monospace; color: #f8fafc; }
-
-    .progress-wrap {
-      margin-top: 10px; background: #020617; border: 1px solid #1e293b;
-      border-radius: 10px; padding: 8px 10px;
-    }
-    .progress-top {
-      display: flex; justify-content: space-between; font-size: 11px;
-      font-family: monospace; color: #94a3b8; margin-bottom: 6px;
-    }
-    .progress-bar-bg {
-      width: 100%; height: 7px; border-radius: 999px; background: #1e293b; overflow: hidden;
-    }
-    .progress-bar-fill {
-      height: 100%; width: 0%; background: #10b981; transition: width 0.2s ease;
-    }
-
-    .lock-banner {
-      display: none; margin-top: 12px; padding: 14px; border-radius: 14px;
-      background: rgba(127, 29, 29, 0.35); border: 1px solid #f43f5e; color: #fecdd3;
-    }
-    .lock-banner.goal {
-      background: rgba(6, 78, 59, 0.4); border-color: #10b981; color: #a7f3d0;
-    }
-    .lock-title { font-size: 13px; font-weight: 900; text-transform: uppercase; }
-    .lock-desc { font-size: 12px; margin-top: 4px; line-height: 1.4; }
-    .unlock-btn {
-      margin-top: 10px; padding: 8px 12px; border-radius: 9px;
-      background: #1e293b; border: 1px solid #475569; color: #f8fafc;
-      font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-
-    .strategy-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    }
-    .strat-btn {
-      padding: 10px; border-radius: 11px; text-align: left; cursor: pointer;
-      background: #020617; border: 1px solid #1e293b; color: #cbd5e1;
-      font-size: 11px; font-weight: 700; line-height: 1.3;
-    }
-    .strat-btn.active {
-      background: rgba(16, 185, 129, 0.14); border-color: #10b981; color: #fff;
-    }
-    .strat-btn.full-span { grid-column: 1 / -1; }
-    .strat-sub { display: block; font-size: 10px; color: #64748b; font-weight: 600; margin-top: 2px; pointer-events: none; }
-    .strat-btn.active .strat-sub { color: #6ee7b7; }
-
-    .upload-box {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      width: 100%; height: 175px; border-radius: 12px; border: 2px dashed #334155;
-      background: rgba(2, 6, 23, 0.75); overflow: hidden; cursor: pointer; position: relative;
-    }
-    .upload-placeholder { text-align: center; padding: 0 16px; pointer-events: none; }
-    .upload-title { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #e2e8f0; margin-top: 8px; }
-    .upload-hint { font-size: 11px; color: #64748b; margin-top: 4px; }
-    .preview-img { width: 100%; height: 100%; object-fit: contain; background: #000; display: none; pointer-events: none; }
-
-    .paste-btn {
-      margin-top: 10px; width: 100%; padding: 11px; border-radius: 12px;
-      background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
-      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer;
-    }
-    .paste-btn:active { transform: scale(0.99); }
-
-    .analyze-btn {
-      margin-top: 12px; width: 100%; padding: 15px; border: none; border-radius: 16px;
-      font-size: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;
-      background: #1e293b; color: #64748b; cursor: not-allowed;
-    }
-    .analyze-btn.ready {
-      background: #10b981; color: #022c22; cursor: pointer;
-      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.22);
-    }
-    .analyze-btn.ready:active { transform: scale(0.99); }
-
-    .error-box {
-      display: none; margin-top: 12px; padding: 12px; border-radius: 12px;
-      background: rgba(69, 10, 10, 0.85); border: 1px solid rgba(244, 63, 94, 0.6);
-      color: #fecdd3; font-size: 12px; font-family: monospace; word-break: break-word;
-    }
-
-    .result-card { display: none; margin-top: 14px; border-width: 2px; }
-    .result-card.up { border-color: #10b981; }
-    .result-card.down { border-color: #f43f5e; }
-    .result-card.skip { border-color: #fbbf24; }
-
-    .result-top {
-      display: flex; align-items: center; justify-content: space-between;
-      padding-bottom: 10px; border-bottom: 1px solid #1e293b;
-    }
-    .result-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; }
-    .pair-badge { font-size: 12px; font-family: monospace; font-weight: 700; color: #e2e8f0; background: #1e293b; padding: 3px 8px; border-radius: 6px; }
-
-    .grid-2 { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .metric-box { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; }
-    .metric-title { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748b; }
-    .metric-val { margin-top: 5px; font-size: 18px; font-weight: 900; color: #fff; }
-    .val-up { color: #34d399; }
-    .val-down { color: #fb7185; }
-    .val-skip { color: #fbbf24; }
-    .val-tf { color: #38bdf8; }
-    .val-stake { color: #a7f3d0; font-family: monospace; }
-
-    .rec-box {
-      margin-top: 10px; background: #020617; border: 1px solid #1e293b; border-radius: 12px;
-      padding: 11px 12px; display: flex; align-items: center; justify-content: space-between;
-    }
-    .rec-badge { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
-    .rec-yes { color: #34d399; }
-    .rec-no { color: #fbbf24; }
-
-    .reason-box {
-      margin-top: 10px; background: #020617; border: 1px solid #1e293b; border-radius: 12px;
-      padding: 10px 12px; font-size: 11px; color: #94a3b8; line-height: 1.4;
-    }
-
-    .outcome-bar {
-      display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #1e293b;
-      align-items: center; justify-content: space-between;
-    }
-    .outcome-btns { display: flex; gap: 8px; }
-    .btn-win {
-      padding: 7px 14px; border-radius: 8px; background: rgba(5, 150, 105, 0.2);
-      border: 1px solid #10b981; color: #34d399; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .btn-win.active { background: #059669; color: #fff; }
-    .btn-loss {
-      padding: 7px 14px; border-radius: 8px; background: rgba(225, 29, 72, 0.2);
-      border: 1px solid #f43f5e; color: #fb7185; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .btn-loss.active { background: #e11d48; color: #fff; }
-
-    .stats-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .reset-btn { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 12px; }
-    .stat-box { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 8px; }
-    .stat-num { margin-top: 3px; font-size: 16px; font-weight: 900; }
-
-    .history-list { display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
-    .history-empty { text-align: center; padding: 8px 0; color: #475569; }
-    .history-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-radius: 12px; background: #020617; border: 1px solid #1e293b;
-    }
-    .history-left { min-width: 0; flex: 1; }
-    .history-meta { font-size: 11px; margin-top: 2px; }
-    .history-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .mark-mini {
-      width: 28px; height: 28px; border-radius: 8px; font-size: 13px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-      border: 1px solid #334155; background: #0f172a; color: #94a3b8;
-    }
-    .mark-mini.plus-on { background: #059669; border-color: #10b981; color: #fff; }
-    .mark-mini.minus-on { background: #e11d48; border-color: #f43f5e; color: #fff; }
-
-    .footer-tag {
-      margin-top: 14px; text-align: center; font-size: 10px;
-      font-family: monospace; color: #475569;
-    }
-
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 9999;
-      background: rgba(0, 0, 0, 0.85); align-items: flex-end; justify-content: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 440px; background: #0f172a; border: 1px solid #334155;
-      border-radius: 18px; padding: 20px; max-height: 90vh; overflow-y: auto;
-    }
-    .modal-head {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; justify-content: space-between; align-items: center;
       padding-bottom: 12px; border-bottom: 1px solid #1e293b;
     }
-    .close-btn { background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; padding: 0 8px; }
-    .field { margin-top: 14px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
-    .input, .select {
-      width: 100%; padding: 10px 12px; border-radius: 12px;
-      background: #020617; border: 1px solid #334155; color: #fff; font-size: 12px;
+    .title { margin: 0; font-size: 16px; font-weight: 900; color: #fff; }
+    .sub { margin: 4px 0 0; font-size: 11px; color: #34d399; font-family: monospace; }
+    .btn {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #1e293b; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .input { font-family: monospace; }
-    .range-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
-    .range { width: 100%; accent-color: #10b981; }
-    .save-btn {
-      margin-top: 18px; width: 100%; padding: 14px; border: none; border-radius: 12px;
-      background: #059669; color: #fff; font-size: 12px; font-weight: 900;
-      text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer;
+    .btn-green {
+      background: #059669; border-color: #10b981; color: #fff;
     }
+    .btn-active {
+      background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #fff;
+    }
+    .card {
+      margin-top: 12px; padding: 14px; border-radius: 14px;
+      background: #111827; border: 1px solid #1f2937;
+    }
+    .lbl { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 8px; }
+    .row { display: flex; gap: 8px; }
+    .inp {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #334155;
+      background: #020617; color: #fff; font-size: 14px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; text-align: center; }
+    .box { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 8px; }
+    .num { font-size: 15px; font-weight: 900; margin-top: 4px; color: #34d399; }
+    .upload {
+      display: block; padding: 24px 12px; text-align: center; border-radius: 12px;
+      border: 2px dashed #334155; background: #020617; cursor: pointer;
+    }
+    .preview { width: 100%; max-height: 200px; object-fit: contain; display: none; margin-top: 8px; }
+    .analyze {
+      margin-top: 12px; width: 100%; padding: 14px; border-radius: 14px;
+      border: none; background: #10b981; color: #022c22; font-size: 14px; font-weight: 900; cursor: pointer;
+    }
+    .analyze:disabled { background: #1e293b; color: #64748b; }
+    .err {
+      display: none; margin-top: 10px; padding: 10px; border-radius: 10px;
+      background: #450a0a; border: 1px solid #f43f5e; color: #fecdd3; font-size: 12px;
+    }
+    .res { display: none; }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 400px; background: #0f172a; border: 1px solid #334155;
+      border-radius: 14px; padding: 16px;
+    }
+    .dbg { margin-top: 14px; font-size: 11px; color: #64748b; font-family: monospace; word-break: break-all; }
   </style>
 </head>
 <body>
   <div class="app">
-    <header class="header">
-      <div class="brand">
-        <span id="statusDot" class="dot"></span>
-        <div>
-          <h1 class="title">PO SNIPER • 5 СТРАТЕГИЙ</h1>
-          <p id="statusSub" class="sub">ГОТОВО К РАБОТЕ</p>
-        </div>
+    <div class="header">
+      <div>
+        <h1 class="title">PO SNIPER • 5 СТРАТЕГИЙ</h1>
+        <div id="statusSub" class="sub">ИНИЦИАЛИЗАЦИЯ...</div>
       </div>
-      <button type="button" id="gearBtn" class="gear-btn" aria-label="Настройки">⚙</button>
-    </header>
-
-    <div class="market-switch">
-      <button id="btnReal" type="button" class="market-btn active-real">БИРЖА (REAL)</button>
-      <button id="btnOtc" type="button" class="market-btn">ОТС РЫНОК</button>
+      <button type="button" id="openSetBtn" class="btn">НАСТРОЙКИ</button>
     </div>
 
     <div class="card">
-      <div class="section-title">Баланс, колено (макс. 3) и цель +15% в день</div>
-      <div class="balance-row">
-        <input id="balanceInput" type="number" step="0.01" min="1" class="bal-input" placeholder="Баланс (например 1000)" />
-        <button type="button" id="setBalanceBtn" class="bal-apply-btn">ЗАДАТЬ</button>
-      </div>
-
-      <div class="bal-grid">
-        <div class="bal-box">
-          <div class="bal-lbl">ТЕКУЩ. СТАВКА</div>
-          <div id="curStakeVal" class="bal-num" style="color:#34d399;">10</div>
-        </div>
-        <div class="bal-box">
-          <div class="bal-lbl">КОЛЕНО</div>
-          <div id="stepVal" class="bal-num" style="color:#38bdf8;">1 / 3</div>
-        </div>
-        <div class="bal-box">
-          <div class="bal-lbl">ПРОФИТ ДНЯ</div>
-          <div id="profitVal" class="bal-num">0.0%</div>
-        </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-top">
-          <span>Цель дня: +15% (<span id="goalAmountText">1150</span>)</span>
-          <span id="goalPercentText">0% к цели</span>
-        </div>
-        <div class="progress-bar-bg">
-          <div id="goalBarFill" class="progress-bar-fill"></div>
-        </div>
-      </div>
-
-      <div id="lockBanner" class="lock-banner">
-        <div id="lockTitle" class="lock-title">СЕССИЯ ОСТАНОВЛЕНА</div>
-        <div id="lockDesc" class="lock-desc"></div>
-        <button type="button" id="unlockSessionBtn" class="unlock-btn">СНЯТЬ СТОП (НА СВОЙ РИСК)</button>
+      <div class="lbl">Рынок</div>
+      <div class="row">
+        <button type="button" id="realBtn" class="btn btn-green" style="flex:1;">БИРЖА (REAL)</button>
+        <button type="button" id="otcBtn" class="btn" style="flex:1;">ОТС РЫНОК</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="section-title">Выберите стратегию (ТФ и экспирация: 1 / 5 / 10 мин)</div>
-      <div id="strategyGrid" class="strategy-grid">
-        <button type="button" class="strat-btn active" data-strat="TREND_MA">
-          1. Тренд по MA
-          <span class="strat-sub">Откат по тренду • 5–10 мин</span>
-        </button>
-        <button type="button" class="strat-btn" data-strat="LEVEL_BOUNCE">
-          2. Отбой от уровня
-          <span class="strat-sub">Границы и зоны • 5–10 мин</span>
-        </button>
-        <button type="button" class="strat-btn" data-strat="RANGE_BREAK">
-          3. Пробой диапазона
-          <span class="strat-sub">Выход из боковика • 1–5 мин</span>
-        </button>
-        <button type="button" class="strat-btn" data-strat="MOMENTUM_IND">
-          4. Импульс + индик.
-          <span class="strat-sub">Разгон + сигналы • 1–5 мин</span>
-        </button>
-        <button type="button" class="strat-btn full-span" data-strat="QUIET_SCALP">
-          5. Тихий отбор (минимум минусов)
-          <span class="strat-sub">Строгий фильтр, частый ПРОПУСК при шуме • 1 / 5 / 10 мин</span>
-        </button>
+      <div class="lbl">Баланс, лесенка (макс. 3 колена) и цель +15%</div>
+      <div class="row">
+        <input type="number" id="balInput" class="inp" value="1000" />
+        <button type="button" id="setBalBtn" class="btn btn-green">ЗАДАТЬ</button>
+      </div>
+      <div class="grid3">
+        <div class="box"><div class="lbl" style="margin:0;">СТАВКА</div><div id="stakeOut" class="num">10</div></div>
+        <div class="box"><div class="lbl" style="margin:0;">КОЛЕНО</div><div id="stepOut" class="num" style="color:#38bdf8;">1 / 3</div></div>
+        <div class="box"><div class="lbl" style="margin:0;">ПРОФИТ</div><div id="profitOut" class="num" style="color:#fff;">0.0%</div></div>
+      </div>
+      <div id="goalInfo" style="margin-top:8px;font-size:11px;color:#94a3b8;font-family:monospace;">Цель +15%: 1150</div>
+      <div id="stopBanner" style="display:none;margin-top:10px;padding:10px;border-radius:10px;background:#450a0a;color:#fecdd3;font-size:12px;">
+        <div id="stopText"></div>
+        <button type="button" id="resetDayBtn" class="btn btn-green" style="margin-top:8px;">НОВЫЙ ДЕНЬ / СБРОС</button>
       </div>
     </div>
 
     <div class="card">
-      <label for="fileInput" class="upload-box">
-        <div id="uploadPlaceholder" class="upload-placeholder">
-          <div class="upload-title">Выбрать скрин графика</div>
-          <div class="upload-hint">Таймфреймы 1, 5, 10 мин • Автоподбор ТФ и времени</div>
-        </div>
-        <img id="previewImg" class="preview-img" alt="График" />
+      <div class="lbl">Стратегия (ТФ и экспирация: 1 / 5 / 10 мин)</div>
+      <div class="grid2">
+        <button type="button" class="btn btn-active strat-btn" data-s="TREND_MA">1. Тренд по MA (5–10м)</button>
+        <button type="button" class="btn strat-btn" data-s="LEVEL_BOUNCE">2. Отбой от уровня (5–10м)</button>
+        <button type="button" class="btn strat-btn" data-s="RANGE_BREAK">3. Пробой диап. (1–5м)</button>
+        <button type="button" class="btn strat-btn" data-s="MOMENTUM_IND">4. Импульс + инд. (1–5м)</button>
+      </div>
+      <button type="button" class="btn strat-btn" data-s="QUIET_SCALP" style="width:100%;margin-top:8px;">
+        5. Тихий отбор — частый ПРОПУСК при шуме (1/5/10м)
+      </button>
+    </div>
+
+    <div class="card">
+      <label for="fileInp" class="upload">
+        <div id="upText" style="font-size:13px;font-weight:700;color:#34d399;">ВЫБРАТЬ СКРИН ГРАФИКА</div>
+        <div style="font-size:11px;color:#64748b;margin-top:4px;">1, 5 или 10 мин</div>
       </label>
-      <input id="fileInput" type="file" accept="image/*" style="display:none;" />
-
-      <button type="button" id="pasteBtn" class="paste-btn">Вставить из буфера обмена</button>
+      <input type="file" id="fileInp" accept="image/*" style="display:none;" />
+      <img id="prevImg" class="preview" alt="Скрин" />
     </div>
 
-    <button id="analyzeBtn" type="button" class="analyze-btn" disabled>
-      <span id="btnText">ЗАГРУЗИТЕ СКРИНШОТ</span>
-    </button>
+    <button type="button" id="runBtn" class="analyze" disabled>ЗАГРУЗИТЕ СКРИНШОТ</button>
+    <div id="errBox" class="err"></div>
 
-    <div id="errorBox" class="error-box"></div>
-
-    <div id="resultCard" class="card result-card">
-      <div class="result-top">
-        <span id="resStratBadge" class="result-label">СТРАТЕГИЯ</span>
-        <span id="resPair" class="pair-badge">—</span>
+    <div id="resCard" class="card res">
+      <div id="resPair" style="font-weight:900;font-size:14px;">—</div>
+      <div class="grid2">
+        <div class="box"><div class="lbl" style="margin:0;">СИГНАЛ</div><div id="resDir" class="num">—</div></div>
+        <div class="box"><div class="lbl" style="margin:0;">СТАВКА</div><div id="resStake" class="num">—</div></div>
       </div>
-
-      <div class="grid-2">
-        <div class="metric-box">
-          <div class="metric-title">НАПРАВЛЕНИЕ</div>
-          <div id="resDirection" class="metric-val">—</div>
-        </div>
-
-        <div class="metric-box">
-          <div class="metric-title">СУММА СТАВКИ</div>
-          <div id="resStake" class="metric-val val-stake">—</div>
-        </div>
+      <div class="grid2">
+        <div class="box"><div class="lbl" style="margin:0;">ТАЙМФРЕЙМ</div><div id="resTf" class="num" style="color:#38bdf8;">—</div></div>
+        <div class="box"><div class="lbl" style="margin:0;">ЭКСПИРАЦИЯ</div><div id="resExp" class="num" style="color:#38bdf8;">—</div></div>
       </div>
-
-      <div class="grid-2">
-        <div class="metric-box">
-          <div class="metric-title">ТАЙМФРЕЙМ</div>
-          <div id="resTimeframe" class="metric-val val-tf">—</div>
-        </div>
-
-        <div class="metric-box">
-          <div class="metric-title">ЭКСПИРАЦИЯ</div>
-          <div id="resExpiry" class="metric-val val-tf">—</div>
-        </div>
-      </div>
-
-      <div class="rec-box">
-        <span class="result-label">ВЕРОЯТНОСТЬ И СТАТУС</span>
-        <span id="resRecommended" class="rec-badge">—</span>
-      </div>
-
-      <div id="resReason" class="reason-box">—</div>
-
-      <div id="tradeOutcomeBar" class="outcome-bar">
-        <span style="font-size:12px;color:#94a3b8;">Итог сделки:</span>
-        <div class="outcome-btns">
-          <button id="currentWinBtn" type="button" class="btn-win">+ ПЛЮС</button>
-          <button id="currentLossBtn" type="button" class="btn-loss">- МИНУС</button>
-        </div>
+      <div id="resMeta" style="margin-top:10px;font-size:12px;color:#cbd5e1;"></div>
+      <div class="row" style="margin-top:12px;">
+        <button type="button" id="winBtn" class="btn btn-green" style="flex:1;">+ ПЛЮС</button>
+        <button type="button" id="lossBtn" class="btn" style="flex:1;background:#881337;border-color:#f43f5e;">- МИНУС</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="stats-top">
-        <span class="result-label">Статистика и журнал</span>
-        <button type="button" id="resetHistBtn" class="reset-btn">НОВЫЙ ДЕНЬ / СБРОС</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="lbl" style="margin:0;">Журнал</span>
+        <button type="button" id="clearBtn" class="btn" style="padding:5px 8px;font-size:10px;">СБРОС ДНЯ</button>
       </div>
-
-      <div class="grid-3">
-        <div class="stat-box">
-          <div class="metric-title">ПРОВЕРОК</div>
-          <div id="statChecks" class="stat-num">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="metric-title">ВХОДОВ</div>
-          <div id="statEntries" class="stat-num" style="color:#38bdf8;">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="metric-title">ВИНРЕЙТ</div>
-          <div id="statWinrate" class="stat-num" style="color:#34d399;">0%</div>
-        </div>
-      </div>
-
-      <div id="historyList" class="history-list">
-        <div class="history-empty">Журнал сигналов пуст</div>
-      </div>
+      <div id="logBox" style="margin-top:8px;font-size:12px;color:#94a3b8;">Пока пусто</div>
     </div>
 
-    <div id="runtimeTag" class="footer-tag">5 STRAT • 3-STEP MAX • +15% GOAL</div>
+    <div id="dbgBox" class="dbg">READY</div>
   </div>
 
-  <div id="settingsModal" class="modal-backdrop">
-    <div id="settingsCard" class="modal-card">
-      <div class="modal-head">
-        <h2 style="margin:0;font-size:14px;font-weight:900;text-transform:uppercase;color:#fff;">Настройки API и риска</h2>
-        <button type="button" id="close
+  <div id="setModal" class="modal">
+    <div class="modal-box">
+      <div style="font-weight:900;font-size:14px;margin-bottom:10px;">Настройки</div>
+      <div class="lbl">Gemini API Key</div>
+      <input type="text" id="keyInp" class="inp" style="width:100%;" placeholder="AIza..." />
+      <div class="lbl" style="margin-top:10px;">Модель</div>
+      <select id="modelSel" class="inp" style="width:100%;">
+        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+      </select>
+      <div class="lbl" style="margin-top:10px;">Выплата (например 0.82)</div>
+      <input type="number" step="0.01" id="payInp" class="inp" style="width:100%;" value="0.82" />
+      <div class="row" style="margin-top:14px;">
+        <button type="button" id="saveSetBtn" class="btn btn-green" style="flex:1;">СОХРАНИТЬ</button>
+        <button type="button" id="closeSetBtn" class="btn">ЗАКРЫТЬ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var store = {};
+      function g(k, d) {
+        try { var v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : (d || '');
+      }
+      function s(k, v) {
+        store[k] = String(v);
+        try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+      }
+      function $(id) { return document.getElementById(id); }
+      function dbg(msg) { if ($('dbgBox')) $('dbgBox').textContent = msg; }
+      function err(msg) {
+        if ($('errBox')) { $('errBox').textContent = msg; $('errBox').style.display = 'block'; }
+        dbg('ERR: ' + msg);
+      }
+      window.onerror = function (m) { err(m); };
+
+      var market = 'REAL';
+      var strat = 'TREND_MA';
+      var startBal = parseFloat(g('po_start', '1000')) || 1000;
+      var curBal = parseFloat(g('po_cur', String(startBal)));
+      if (!isFinite(curBal)) curBal = startBal;
+      var step = parseInt(g('po_step', '1'), 10) || 1;
+      if (step < 1) step = 1;
+      if (step > 3) step = 3;
+      var lossSum = parseFloat(g('po_loss', '0')) || 0;
+      var locked = g('po_lock', '') === '1';
+      var lockKind = g('po_lkind', '');
+      var imgB64 = null;
+      var imgMime = 'image/jpeg';
+      var lastStake = 10;
+      var lastStep = 1;
+
+      function payout() {
+        var p = parseFloat(g('po_pay', '0.82'));
+        return (isFinite(p) && p > 0.3 && p < 1) ? p : 0.82;
+      }
+      function stakeFor(stNum) {
+        var base = Math.max(1, Number((startBal * 0.01).toFixed(2)));
+        if (stNum <= 1) return base;
+        var need = (lossSum + base * 0.35) / payout();
+        return Number(Math.max(1, Math.min(curBal * 0.25, Math.max(base * 1.8, need))).toFixed(2));
+      }
+      function saveAll() {
+        s('po_start', startBal); s('po_cur', curBal); s('po_step', step);
+        s('po_loss', lossSum); s('po_lock', locked ? '1' : '0'); s('po_lkind', lockKind);
+      }
+
+      function refreshUI() {
+        var stNow = stakeFor(step);
+        var pct = startBal > 0 ? ((curBal - startBal) / startBal) * 100 : 0;
+        var goalBal = Number((startBal * 1.15).toFixed(2));
+
+        if ($('balInput') && document.activeElement !== $('balInput')) $('balInput').value = String(curBal);
+        if ($('stakeOut')) $('stakeOut').textContent = locked ? 'СТОП' : String(stNow);
+        if ($('stepOut')) $('stepOut').textContent = step + ' / 3';
+        if ($('profitOut')) $('profitOut').textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+        if ($('goalInfo')) $('goalInfo').textContent = 'Цель +15%: ' + goalBal + ' (сейчас ' + curBal + ')';
+
+        if ($('statusSub')) {
+          if (locked) $('statusSub').textContent = lockKind === 'GOAL' ? 'ЦЕЛЬ +15% • СТОП' : '3 КОЛЕНА • СТОП';
+          else $('statusSub').textContent = 'КОЛЕНО ' + step + '/3 • ' + strat;
+        }
+
+        if ($('stopBanner')) {
+          if (locked) {
+            $('stopBanner').style.display = 'block';
+            $('stopText').textContent = lockKind === 'GOAL'
+              ? 'Цель +15% достигнута! Прогнозы остановлены до следующего дня.'
+              : '3 колена закрыты минусом! Серия завершена, прогнозов больше нет.';
+          } else {
+            $('stopBanner').style.display = 'none';
+          }
+        }
+
+        if ($('runBtn')) {
+          if (locked) { $('runBtn').disabled = true; $('runBtn').textContent = 'СЕССИЯ ОСТАНОВЛЕНА'; }
+          else if (imgB64) { $('runBtn').disabled = false; $('runBtn').textContent = 'АНАЛИЗ (КОЛЕНО ' + step + '/3)'; }
+          else { $('runBtn').disabled = true; $('runBtn').textContent = 'ЗАГРУЗИТЕ СКРИНШОТ'; }
+        }
+      }
+
+      function addLog(txt) {
+        if (!$('logBox')) return;
+        if ($('logBox').textContent === 'Пока пусто') $('logBox').textContent = '';
+        var d = document.createElement('div');
+        d.textContent = txt;
+        d.style.marginTop = '4px';
+        $('logBox').insertBefore(d, $('logBox').firstChild);
+      }
+
+      function markOutcome(isWin) {
+        if (isWin) {
+          curBal = Number((curBal + lastStake * payout()).toFixed(2));
+          step = 1; lossSum = 0; locked = false; lockKind = '';
+          if (curBal >= startBal * 1.15) { locked = true; lockKind = 'GOAL'; }
+          addLog('+ ПЛЮС по ставке ' + lastStake + ' (баланс ' + curBal + ')');
+        } else {
+          curBal = Number((curBal - lastStake).toFixed(2));
+          lossSum = Number((lossSum + lastStake).toFixed(2));
+          addLog('- МИНУС на колене ' + lastStep + '/3 (ставка ' + lastStake + ')');
+          if (lastStep >= 3) { locked = true; lockKind = 'STEPS'; step = 3; }
+          else { step = lastStep + 1; }
+        }
+        saveAll();
+        refreshUI();
+        dbg('OK: ' + (isWin ? 'WIN' : 'LOSS') + ' step=' + step + ' bal=' + curBal);
+      }
+
+      function resetDay() {
+        startBal = curBal > 0 ? curBal : 1000;
+        curBal = startBal; step = 1; lossSum = 0; locked = false; lockKind = '';
+        if ($('logBox')) $('logBox').textContent = 'Пока пусто';
+        saveAll();
+        refreshUI();
+        dbg('RESET OK');
+      }
+
+      if ($('openSetBtn')) $('openSetBtn').onclick = function () {
+        if ($('keyInp')) $('keyInp').value = g('po_key', '');
+        if ($('payInp')) $('payInp').value = String(payout());
+        if ($('setModal')) $('setModal').className = 'modal open';
+        dbg('CLICK: openSetBtn');
+      };
+      if ($('closeSetBtn')) $('closeSetBtn').onclick = function () {
+        if ($('setModal')) $('setModal').className = 'modal';
+      };
+      if ($('saveSetBtn')) $('saveSetBtn').onclick = function () {
+        if ($('keyInp')) s('po_key', ($('keyInp').value || '').trim());
+        if ($('modelSel')) s('po_model', $('modelSel').value);
+        if ($('payInp')) s('po_pay', $('payInp').value);
+        if ($('setModal')) $('setModal').className = 'modal';
+        refreshUI();
+        dbg('SAVED SETTINGS');
+      };
+
+      if ($('realBtn')) $('realBtn').onclick = function () {
+        market = 'REAL'; $('realBtn').className = 'btn btn-green'; $('otcBtn').className = 'btn';
+        dbg('MARKET: REAL');
+      };
+      if ($('otcBtn')) $('otcBtn').onclick = function () {
+        market = 'OTC'; $('otcBtn').className = 'btn btn-green'; $('realBtn').className = 'btn';
+        dbg('MARKET: OTC');
+      };
+
+      if ($('setBalBtn')) $('setBalBtn').onclick = function () {
+        var v = parseFloat($('balInput') && $('balInput').value);
+        if (!isFinite(v) || v <= 0) { err('Введите число больше 0'); return; }
+        startBal = v; curBal = v; step = 1; lossSum = 0; locked = false; lockKind = '';
+        saveAll(); refreshUI();
+        dbg('SET BAL: ' + v);
+      };
+
+      var sBtns = document.querySelectorAll('.strat-btn');
+      for (var i = 0; i < sBtns.length; i++) {
+        sBtns[i].onclick = function () {
+          strat = this.getAttribute('data-s');
+          for (var j = 0; j < sBtns.length; j++) {
+            var isCur = sBtns[j] === this;
+            var w = sBtns[j].getAttribute('data-s') === 'QUIET_SCALP' ? 'width:100%;margin-top:8px;' : '';
+            sBtns[j].className = isCur ? 'btn strat-btn btn-active' : 'btn strat-btn';
+            sBtns[j].style.cssText = w;
+          }
+          refreshUI();
+          dbg('STRAT: ' + strat);
+        };
+      }
+
+      if ($('fileInp')) $('fileInp').onchange = function (e) {
+        var f = e && e.target && e.target.files && e.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function (ev) {
+          var url = ev.target.result;
+          imgMime = f.type || 'image/jpeg';
+          imgB64 = url.split(',')[1];
+          if ($('prevImg')) { $('prevImg').src = url; $('prevImg').style.display = 'block'; }
+          if ($('upText')) $('upText').textContent = 'СКРИН ВЫБРАН';
+          refreshUI();
+          dbg('IMG LOADED');
+        };
+        r.readAsDataURL(f);
+      };
+
+      if ($('winBtn')) $('winBtn').onclick = function () { markOutcome(true); };
+      if ($('lossBtn')) $('lossBtn').onclick = function () { markOutcome(false); };
+      if ($('resetDayBtn')) $('resetDayBtn').onclick = resetDay;
+      if ($('clearBtn')) $('clearBtn').onclick = resetDay;
+
+      if ($('runBtn')) $('runBtn').onclick = function () {
+        if (locked || !imgB64) return;
+        var apiKey = g('po_key', '').trim();
+        if (!apiKey) {
+          if ($('setModal')) $('setModal').className = 'modal open';
+          return;
+        }
+        lastStep = step;
+        lastStake = stakeFor(step);
+        $('runBtn').disabled = true;
+        $('runBtn').textContent = 'АНАЛИЗ...';
+        var mdl = g('po_model', 'gemini-2.5-flash');
+        var prompt = 'Анализируй скрин графика для Pocket Option. Рынок: ' + market + ', стратегия: ' + strat + ', колено: ' + step + '/3. ' +
+          'Выбери таймфрейм и экспирацию из "1 мин", "5 мин", "10 мин". Направление: "ВВЕРХ", "ВНИЗ" или "ПРОПУСК". ' +
+          'Ответь строго JSON: {"pair":"EUR/USD","direction":"ВВЕРХ","timeframe":"5 мин","expiry":"5 мин","reason":"коротко"}';
+
+        fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(mdl) + ':generateContent?key=' + encodeURIComponent(apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: imgMime, data: imgB64 } }] }],
+            generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+          })
+        }).then(function (resp) {
+          return resp.json().then(function (d) { return { ok: resp.ok, d: d }; });
+        }).then(function (o) {
+          if (!o.ok) throw new Error((o.d && o.d.error && o.d.error.message) || 'API error');
+          var txt = o.d.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+          var p = JSON.parse(txt);
+          if ($('resCard')) $('resCard').style.display = 'block';
+          if ($('resPair')) $('resPair').textContent = (p.pair || 'ASSET') + ' • ' + market;
+          if ($('resDir')) $('resDir').textContent = p.direction || 'ПРОПУСК';
+          if ($('resStake')) $('resStake').textContent = String(lastStake) + ' (к.' + lastStep + '/3)';
+          if ($('resTf')) $('resTf').textContent = p.timeframe || '5 мин';
+          if ($('resExp')) $('resExp').textContent = p.expiry || '5 мин';
+          if ($('resMeta')) $('resMeta').textContent = p.reason || '';
+          addLog((p.pair || 'ASSET') + ' -> ' + (p.direction || 'ПРОПУСК') + ' (' + (p.timeframe || '5м') + ')');
+          dbg('ANALYZE OK');
+        }).catch(function (e2) {
+          err(e2 && e2.message ? e2.message : String(e2));
+        }).finally(function () {
+          refreshUI();
+        });
+      };
+
+      refreshUI();
+      dbg('INIT OK');
+    })();
+  </script>
+</body>
+</html>
