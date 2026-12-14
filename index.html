@@ -174,6 +174,11 @@
     .rec-yes { color: #34d399; }
     .rec-no { color: #fbbf24; }
 
+    .reason-box {
+      margin-top: 10px; background: #020617; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 10px 12px; font-size: 11px; color: #94a3b8; line-height: 1.4;
+    }
+
     .outcome-bar {
       display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #1e293b;
       align-items: center; justify-content: space-between;
@@ -261,7 +266,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <div class="upload-title">Выбрать скрин Pocket Option</div>
-          <div class="upload-hint">Нажми сюда для выбора из галереи</div>
+          <div class="upload-hint">Фильтр по MA и отсев флэта включены</div>
         </div>
         <img id="previewImg" class="preview-img" alt="График" />
         <input id="fileInput" type="file" accept="image/*" style="display:none;" onchange="handleFile(event)" />
@@ -303,6 +308,8 @@
         <span class="result-label">ТАЙМФРЕЙМ (1 / 5 / 10 МИН)</span>
         <span id="resTimeframe" class="metric-val val-tf" style="margin:0;font-size:16px;">—</span>
       </div>
+
+      <div id="resReason" class="reason-box">—</div>
 
       <div id="tradeOutcomeBar" class="outcome-bar">
         <span style="font-size:12px;color:#94a3b8;">Итог сделки:</span>
@@ -363,9 +370,9 @@
       <div class="field">
         <div class="range-row">
           <span>Порог для «РЕКОМЕНДОВАНО»</span>
-          <span id="rangeVal" style="color:#34d399;">78%</span>
+          <span id="rangeVal" style="color:#34d399;">75%</span>
         </div>
-        <input id="thresholdRange" type="range" min="60" max="90" value="78" class="range" />
+        <input id="thresholdRange" type="range" min="60" max="90" value="75" class="range" />
       </div>
 
       <button id="saveSettingsBtn" type="button" class="save-btn">СОХРАНИТЬ</button>
@@ -376,7 +383,7 @@
     let marketType = 'REAL';
     let currentImageBase64 = null;
     let currentMimeType = 'image/jpeg';
-    let history = JSON.parse(localStorage.getItem('po_sniper_v4_history') || '[]');
+    let history = JSON.parse(localStorage.getItem('po_sniper_v5_history') || '[]');
     let lastEntryId = null;
 
     const modalEl = document.getElementById('settingsModal');
@@ -387,7 +394,7 @@
 
     const savedKey = localStorage.getItem('po_gemini_key') || '';
     const savedModel = localStorage.getItem('po_gemini_model') || 'gemini-3.5-flash-lite';
-    const savedThr = localStorage.getItem('po_gemini_threshold') || '78';
+    const savedThr = localStorage.getItem('po_gemini_threshold') || '75';
 
     apiKeyInput.value = savedKey;
     modelSelect.value =
@@ -505,7 +512,7 @@
       if (s.includes('5')) return '5 мин';
       if (s.includes('1')) return '1 мин';
       if (conf >= 82) return '10 мин';
-      if (conf >= 70) return '5 мин';
+      if (conf >= 75) return '5 мин';
       return '1 мин';
     }
 
@@ -525,21 +532,22 @@
       document.getElementById('errorBox').style.display = 'none';
 
       const model = localStorage.getItem('po_gemini_model') || 'gemini-3.5-flash-lite';
-      const threshold = parseInt(localStorage.getItem('po_gemini_threshold') || '78', 10);
+      const threshold = parseInt(localStorage.getItem('po_gemini_threshold') || '75', 10);
 
-      const prompt = `Ты — алгоритм технического анализа графиков из терминала Pocket Option.
-Всегда определяй торговое направление: ТОЛЬКО "ВВЕРХ" или "ВНИЗ" (никаких "ПРОПУСК").
-Режим рынка: ${marketType === 'OTC' ? 'POCKET OPTION OTC (горизонтальные уровни, ложные пробои, возвраты в диапазон, осцилляторы)' : 'БИРЖА REAL (тренд, скользящая средняя, уровни поддержки/сопротивления, осцилляторы)'}.
-
-Оцени по скриншоту:
-1. Актив (валютную пару/инструмент, если виден, иначе "PO АССЕТ").
-2. Направление: "ВВЕРХ" или "ВНИЗ".
-3. Вероятность прохода сделки (confidence от 45 до 95).
-4. Подбери наиболее подходящий таймфрейм под силу сетапа и вероятность из строго трёх вариантов: "1 мин", "5 мин" или "10 мин" (более сильные и устойчивые структуры чаще соответствуют "5 мин" или "10 мин", краткосрочные/менее выраженные — "1 мин").
-5. Поле recommended: true, если confidence >= ${threshold}, иначе false.
+      const prompt = `Ты — строгий алгоритм технического анализа графиков из терминала Pocket Option.
+ЖЁСТКИЕ ПРАВИЛА ФИЛЬТРАЦИИ:
+1. Направление всегда указывай ТОЛЬКО "ВВЕРХ" или "ВНИЗ".
+2. Запрещено рекомендовать вход ПРОТИВ скользящей средней (MA/EMA):
+   - Если цена явно ниже скользящей средней и MA наклонена вниз — направление только "ВНИЗ" (попытка разворота вверх против MA не рекомендуется).
+   - Если цена явно выше скользящей средней и MA наклонена вверх — направление только "ВВЕРХ" (попытка разворота вниз против MA не рекомендуется).
+3. Если на графике выраженный ФЛЭТ (узкий боковик, свечи жмутся в горизонтальном коридоре или линия MA плоская и свечи постоянно её пересекают туда-сюда) — ставь flat: true и recommended: false (даже если уверенность кажется средней, снижай confidence ниже ${threshold}).
+4. Если на скриншоте не видна чёткая скользящая средняя или структура слишком шумная — ставь ma_aligned: false и recommended: false.
+5. Режим рынка: ${marketType === 'OTC' ? 'POCKET OPTION OTC (учитывай боковики/ложные пробои, но не давай рекомендацию при флэте или против явной MA)' : 'БИРЖА REAL (приоритет движения по тренду и скользящей средней, отсев флэта)'}.
+6. Таймфрейм подбирай строго из "1 мин", "5 мин" или "10 мин" под силу и устойчивость сигнала.
+7. Дай краткое пояснение reason (до 12 слов на русском: например, "Тренд и MA вверх, откат подтверждён" или "Флэт / боковик — вход не рекомендован").
 
 Ответь СТРОГО валидным JSON без markdown:
-{"pair":"CHF/JPY OTC","direction":"ВВЕРХ","confidence":81,"timeframe":"5 мин","recommended":true}`;
+{"pair":"CHF/JPY OTC","direction":"ВВЕРХ","confidence":80,"timeframe":"5 мин","flat":false,"ma_aligned":true,"recommended":true,"reason":"Цена выше MA, тренд вверх, флэта нет"}`;
 
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -554,7 +562,7 @@
               ]
             }],
             generationConfig: {
-              temperature: 0.15,
+              temperature: 0.1,
               responseMimeType: 'application/json'
             }
           })
@@ -579,17 +587,33 @@
         const cleanJson = rawText.replace(/```json|```/g, '').trim();
         const parsed = JSON.parse(cleanJson);
 
-        const conf = Math.max(40, Math.min(96, parseInt(parsed.confidence, 10) || 65));
+        let conf = Math.max(40, Math.min(95, parseInt(parsed.confidence, 10) || 60));
         const dir = String(parsed.direction || '').toUpperCase().includes('ВНИЗ') ? 'ВНИЗ' : 'ВВЕРХ';
+        const isFlat = Boolean(parsed.flat);
+        const maAligned = parsed.ma_aligned !== false;
+
+        let reason = String(parsed.reason || '').trim();
+        if (isFlat) {
+          conf = Math.min(conf, threshold - 5);
+          reason = reason || 'Обнаружен флэт / боковик — вход не рекомендован';
+        } else if (!maAligned) {
+          conf = Math.min(conf, threshold - 4);
+          reason = reason || 'Нет подтверждения по скользящей средней — не рекомендовано';
+        } else if (!reason) {
+          reason = conf >= threshold ? 'Сигнал по тренду и MA, флэта нет' : 'Вероятность ниже порога фильтра';
+        }
+
+        conf = Math.max(35, Math.min(95, conf));
         const tf = normalizeTimeframe(parsed.timeframe, conf);
-        const rec = conf >= threshold;
+        const rec = !isFlat && maAligned && conf >= threshold;
 
         renderResult({
           pair: parsed.pair || 'PO АССЕТ',
           direction: dir,
           confidence: conf,
           timeframe: tf,
-          recommended: rec
+          recommended: rec,
+          reason
         });
       } catch (err) {
         if (err.message.includes('Failed to fetch')) {
@@ -611,11 +635,13 @@
       const recEl = document.getElementById('resRecommended');
       const tfEl = document.getElementById('resTimeframe');
       const pairEl = document.getElementById('resPair');
+      const reasonEl = document.getElementById('resReason');
       const outcomeBar = document.getElementById('tradeOutcomeBar');
 
       pairEl.textContent = `${res.pair} • ${marketType}`;
       confEl.textContent = `${res.confidence}%`;
       tfEl.textContent = res.timeframe;
+      reasonEl.textContent = res.reason;
 
       if (res.direction === 'ВВЕРХ') {
         dirEl.textContent = '▲ ВВЕРХ';
@@ -631,6 +657,7 @@
         recEl.textContent = 'РЕКОМЕНДОВАНО';
         recEl.className = 'rec-badge rec-yes';
         confEl.className = 'metric-val val-up';
+        confEl.style.color = '';
       } else {
         recEl.textContent = 'НЕ РЕКОМЕНДОВАНО';
         recEl.className = 'rec-badge rec-no';
@@ -654,7 +681,7 @@
       lastEntryId = entry.id;
       history.unshift(entry);
       if (history.length > 40) history.pop();
-      localStorage.setItem('po_sniper_v4_history', JSON.stringify(history));
+      localStorage.setItem('po_sniper_v5_history', JSON.stringify(history));
       renderHistory();
     }
 
@@ -662,7 +689,7 @@
       const item = history.find(h => h.id === lastEntryId);
       if (item) {
         item.outcome = status;
-        localStorage.setItem('po_sniper_v4_history', JSON.stringify(history));
+        localStorage.setItem('po_sniper_v5_history', JSON.stringify(history));
         renderHistory();
         document.getElementById('tradeOutcomeBar').style.display = 'none';
       }
@@ -670,7 +697,7 @@
 
     function clearHistory() {
       history = [];
-      localStorage.removeItem('po_sniper_v4_history');
+      localStorage.removeItem('po_sniper_v5_history');
       renderHistory();
     }
 
