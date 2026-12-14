@@ -332,84 +332,194 @@
       };
       r.readAsDataURL(f);
     };
+if (byId('runBtn')) byId('runBtn').onclick = async function () {
+  if (locked || !imgB64) return;
 
-    if (byId('winBtn')) byId('winBtn').onclick = function () {
-      curBal = Math.round((curBal + lastStake * payRate) * 100) / 100;
-      if (byId('balInput')) byId('balInput').value = String(curBal);
-      step = 1; lossSum = 0; locked = false; lockKind = '';
-      if (curBal >= startBal * 1.15) { locked = true; lockKind = 'GOAL'; }
-      logMsg('+ ПЛЮС ' + lastStake + ' (баланс ' + curBal + ')');
-      updateView();
-    };
+  if (!apiKey) {
+    byId('setModal').className = 'modal open';
+    return;
+  }
 
-    if (byId('lossBtn')) byId('lossBtn').onclick = function () {
-      curBal = Math.round((curBal - lastStake) * 100) / 100;
-      if (byId('balInput')) byId('balInput').value = String(curBal);
-      lossSum = Math.round((lossSum + lastStake) * 100) / 100;
-      logMsg('- МИНУС на колене ' + lastStep + '/3 (ставка ' + lastStake + ')');
-      if (lastStep >= 3) { locked = true; lockKind = 'STEPS'; step = 3; }
-      else { step = lastStep + 1; }
-      updateView();
-    };
+  byId('errBox').style.display = 'none';
 
-    function resetSession() {
-      startBal = curBal > 0 ? curBal : 1000;
-      curBal = startBal; step = 1; lossSum = 0; locked = false; lockKind = '';
-      if (byId('balInput')) byId('balInput').value = String(curBal);
-      if (byId('logBox')) byId('logBox').textContent = 'Пока пусто';
-      updateView();
-      setDbg('NEW DAY OK');
-    }
-    if (byId('resetDayBtn')) byId('resetDayBtn').onclick = resetSession;
-    if (byId('clearBtn')) byId('clearBtn').onclick = resetSession;
+  lastStep = step;
+  lastStake = calcStake(step);
 
-    if (byId('runBtn')) byId('runBtn').onclick = function () {
-      if (locked || !imgB64) return;
-      if (!apiKey) {
-        if (byId('setModal')) byId('setModal').className = 'modal open';
-        return;
-      }
-      if (byId('errBox')) byId('errBox').style.display = 'none';
-      lastStep = step;
-      lastStake = calcStake(step);
-      byId('runBtn').disabled = true;
-      byId('runBtn').textContent = 'АНАЛИЗ...';
-      setDbg('REQ -> ' + modelName);
+  var btn = byId('runBtn');
+  btn.disabled = true;
+  btn.textContent = 'АНАЛИЗ ГРАФИКА...';
 
-      var prompt = 'Анализируй скрин графика для Pocket Option. Рынок: ' + market + ', стратегия: ' + strat + ', колено: ' + step + '/3. ' +
-        'Выбери таймфрейм и экспирацию из "1 мин", "5 мин", "10 мин". Направление: "ВВЕРХ", "ВНИЗ" или "ПРОПУСК". ' +
-        'Ответь строго JSON: {"pair":"CAD/JPY","direction":"ВВЕРХ","timeframe":"5 мин","expiry":"5 мин","reason":"коротко"}';
+  var controller = new AbortController();
+  var timeout = setTimeout(function () {
+    controller.abort();
+  }, 20000);
 
-      fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey), {
+  setDbg('ANALYZING...');
+
+  var prompt = `
+Ты аналитик технического анализа графиков Pocket Option.
+
+Рынок: ${market}
+Стратегия: ${strat}
+
+Изучи изображение графика.
+
+Проверь:
+1. Направление основного тренда.
+2. Локальную структуру цены.
+3. Поддержку и сопротивление.
+4. Импульс и силу движения.
+5. Возможный пробой или ложный пробой.
+6. Наличие флэта.
+7. Не произошло ли уже основное движение.
+
+ВАЖНО:
+- Не придумывай валютную пару, если она не видна.
+- Не угадывай отсутствующие индикаторы.
+- Не выдавай сигнал при недостатке информации.
+- Не входи после уже прошедшего импульса.
+- При сомнениях выбирай ПРОПУСК.
+- Не называй субъективную оценку реальной вероятностью выигрыша.
+
+Ответ строго JSON:
+{
+ "pair":"НЕИЗВЕСТНО",
+ "direction":"ВВЕРХ",
+ "timeframe":"5 мин",
+ "expiry":"5 мин",
+ "reason":"Краткое объяснение",
+ "quality":0,
+ "timing":"СВОЕВРЕМЕННО"
+}
+
+direction: ВВЕРХ, ВНИЗ или ПРОПУСК.
+timeframe и expiry: 1 мин, 5 мин или 10 мин.
+quality: оценка качества сетапа от 0 до 100.
+timing: СВОЕВРЕМЕННО или ПОЗДНО.
+`;
+
+  try {
+    var response = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/' +
+      encodeURIComponent(modelName) + ':generateContent',
+      {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        signal: controller.signal,
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: imgMime, data: imgB64 } }] }],
-          generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+          contents: [{
+            parts: [
+              { text: prompt },
+              {
+                inline_data: {
+                  mime_type: imgMime,
+                  data: imgB64
+                }
+              }
+            ]
+          }],
+          generationConfig: {
+            temperature: 0.1,
+            maxOutputTokens: 250,
+            responseMimeType: 'application/json'
+          }
         })
-      }).then(function (r) {
-        return r.json().then(function (d) { return { ok: r.ok, d: d }; });
-      }).then(function (res) {
-        if (!res.ok) throw new Error((res.d && res.d.error && res.d.error.message) || 'API error');
-        var raw = res.d.candidates[0].content.parts[0].text.replace(/```json/g, '').replace(/```/g, '').trim();
-        var p = JSON.parse(raw);
-        if (byId('resCard')) byId('resCard').style.display = 'block';
-        if (byId('resPair')) byId('resPair').textContent = (p.pair || 'ASSET') + ' • ' + market;
-        if (byId('resDir')) byId('resDir').textContent = p.direction || 'ПРОПУСК';
-        if (byId('resStake')) byId('resStake').textContent = String(lastStake) + ' (к.' + lastStep + '/3)';
-        if (byId('resTf')) byId('resTf').textContent = p.timeframe || '5 мин';
-        if (byId('resExp')) byId('resExp').textContent = p.expiry || '5 мин';
-        if (byId('resMeta')) byId('resMeta').textContent = p.reason || '';
-        logMsg((p.pair || 'ASSET') + ' -> ' + (p.direction || 'ПРОПУСК') + ' (' + (p.timeframe || '5м') + ')');
-        setDbg('OK • ' + modelName);
-      }).catch(function (e) {
-        showErr(e && e.message ? e.message : String(e));
-      }).finally(function () {
-        updateView();
-      });
-    };
+      }
+    );
 
+    var data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error?.message || 'Ошибка Gemini API: ' + response.status
+      );
+    }
+
+    var candidate = data.candidates?.[0];
+
+    if (!candidate || !candidate.content?.parts) {
+      throw new Error('Gemini не вернул результат анализа');
+    }
+
+    var raw = candidate.content.parts
+      .filter(function (part) {
+        return typeof part.text === 'string';
+      })
+      .map(function (part) {
+        return part.text;
+      })
+      .join('')
+      .trim();
+
+    var result = JSON.parse(raw);
+
+    var directions = ['ВВЕРХ', 'ВНИЗ', 'ПРОПУСК'];
+    var times = ['1 мин', '5 мин', '10 мин'];
+
+    if (!directions.includes(result.direction)) {
+      throw new Error('Некорректное направление сигнала');
+    }
+
+    if (!times.includes(result.timeframe) ||
+        !times.includes(result.expiry)) {
+      throw new Error('Некорректный таймфрейм или экспирация');
+    }
+
+    var quality = Number(result.quality);
+
+    if (!Number.isFinite(quality)) quality = 0;
+    quality = Math.max(0, Math.min(100, quality));
+
+    if (result.timing === 'ПОЗДНО' || quality < 70) {
+      result.direction = 'ПРОПУСК';
+    }
+
+    if (byId('resCard')) {
+      byId('resCard').style.display = 'block';
+    }
+
+    byId('resPair').textContent =
+      (result.pair || 'НЕИЗВЕСТНО') + ' • ' + market;
+
+    byId('resDir').textContent = result.direction;
+    byId('resStake').textContent =
+      result.direction === 'ПРОПУСК'
+        ? 'НЕТ СТАВКИ'
+        : lastStake + ' (к.' + lastStep + '/3)';
+
+    byId('resTf').textContent = result.timeframe;
+    byId('resExp').textContent = result.expiry;
+
+    byId('resMeta').textContent =
+      result.reason +
+      ' | Качество: ' + quality + '/100' +
+      ' | ' + result.timing;
+
+    var canTrade = result.direction !== 'ПРОПУСК';
+
+    byId('winBtn').disabled = !canTrade;
+    byId('lossBtn').disabled = !canTrade;
+
+    logMsg(
+      (result.pair || 'НЕИЗВЕСТНО') +
+      ' → ' + result.direction +
+      ' | Качество: ' + quality
+    );
+
+    setDbg('OK • ' + modelName);
+
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      showErr('Превышено время ожидания Gemini (20 секунд)');
+    } else {
+      showErr(error.message || String(error));
+    }
+  } finally {
+    clearTimeout(timeout);
     updateView();
-  </script>
-</body>
-</html>
+  }
+};
+    
