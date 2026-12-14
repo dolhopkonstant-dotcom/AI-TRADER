@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="PO Sniper" />
-  <title>PO Vision Sniper</title>
+  <meta name="apple-mobile-web-app-title" content="PO Sniper Pro" />
+  <title>PO Vision Sniper • 5 Стратегий</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23090d16'/%3E%3Ccircle cx='64' cy='64' r='38' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Ccircle cx='64' cy='64' r='10' fill='%2310b981'/%3E%3Cline x1='64' y1='10' x2='64' y2='34' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='64' y1='94' x2='64' y2='118' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='10' y1='64' x2='34' y2='64' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='94' y1='64' x2='118' y2='64' stroke='%2310b981' stroke-width='6'/%3E%3C/svg%3E" />
 
@@ -49,7 +49,7 @@
         document.head.appendChild(appleIcon);
 
         const manifest = {
-          name: 'PO Vision Sniper',
+          name: 'PO Vision Sniper 5 Strategies',
           short_name: 'PO Sniper',
           start_url: './',
           scope: './',
@@ -113,9 +113,28 @@
       margin-top: 12px; background: #111827; border: 1px solid #1f2937;
       border-radius: 16px; padding: 14px;
     }
+    .section-title {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: #94a3b8; margin-bottom: 8px;
+    }
+    .strategy-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .strat-btn {
+      padding: 10px; border-radius: 11px; text-align: left; cursor: pointer;
+      background: #020617; border: 1px solid #1e293b; color: #cbd5e1;
+      font-size: 11px; font-weight: 700; line-height: 1.3;
+    }
+    .strat-btn.active {
+      background: rgba(16, 185, 129, 0.14); border-color: #10b981; color: #fff;
+    }
+    .strat-btn.full-span { grid-column: 1 / -1; }
+    .strat-sub { display: block; font-size: 10px; color: #64748b; font-weight: 600; margin-top: 2px; }
+    .strat-btn.active .strat-sub { color: #6ee7b7; }
+
     .upload-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      width: 100%; height: 190px; border-radius: 12px; border: 2px dashed #334155;
+      width: 100%; height: 185px; border-radius: 12px; border: 2px dashed #334155;
       background: rgba(2, 6, 23, 0.75); overflow: hidden; cursor: pointer; position: relative;
     }
     .upload-placeholder { text-align: center; padding: 0 16px; }
@@ -150,6 +169,7 @@
     .result-card { display: none; margin-top: 14px; border-width: 2px; }
     .result-card.up { border-color: #10b981; }
     .result-card.down { border-color: #f43f5e; }
+    .result-card.skip { border-color: #fbbf24; }
 
     .result-top {
       display: flex; align-items: center; justify-content: space-between;
@@ -161,16 +181,17 @@
     .grid-2 { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .metric-box { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; }
     .metric-title { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748b; }
-    .metric-val { margin-top: 5px; font-size: 19px; font-weight: 900; color: #fff; }
+    .metric-val { margin-top: 5px; font-size: 18px; font-weight: 900; color: #fff; }
     .val-up { color: #34d399; }
     .val-down { color: #fb7185; }
-    .val-exp { color: #fbbf24; }
+    .val-skip { color: #fbbf24; }
+    .val-tf { color: #38bdf8; }
 
     .rec-box {
       margin-top: 10px; background: #020617; border: 1px solid #1e293b; border-radius: 12px;
-      padding: 12px; display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; display: flex; align-items: center; justify-content: space-between;
     }
-    .rec-badge { font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
+    .rec-badge { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
     .rec-yes { color: #34d399; }
     .rec-no { color: #fbbf24; }
 
@@ -218,6 +239,11 @@
     .mark-mini.plus-on { background: #059669; border-color: #10b981; color: #fff; }
     .mark-mini.minus-on { background: #e11d48; border-color: #f43f5e; color: #fff; }
 
+    .footer-tag {
+      margin-top: 14px; text-align: center; font-size: 10px;
+      font-family: monospace; color: #475569;
+    }
+
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 999;
       background: rgba(0, 0, 0, 0.85); align-items: flex-end; justify-content: center; padding: 16px;
@@ -254,7 +280,7 @@
       <div class="brand">
         <span id="statusDot" class="dot"></span>
         <div>
-          <h1 class="title">PO SNIPER AI</h1>
+          <h1 class="title">PO SNIPER • 5 СТРАТЕГИЙ</h1>
           <p id="statusSub" class="sub">ВСТАВЬТЕ КЛЮЧ В НАСТРОЙКАХ</p>
         </div>
       </div>
@@ -267,35 +293,61 @@
     </header>
 
     <div class="market-switch">
-      <button id="btnReal" type="button" class="market-btn active-real" onclick="setMarket('REAL')">БИРЖА (REAL)</button>
-      <button id="btnOtc" type="button" class="market-btn" onclick="setMarket('OTC')">ОТС РЫНОК</button>
+      <button id="btnReal" type="button" class="market-btn active-real">БИРЖА (REAL)</button>
+      <button id="btnOtc" type="button" class="market-btn">ОТС РЫНОК</button>
     </div>
 
     <div class="card">
-      <label for="fileInput" class="upload-box">
+      <div class="section-title">Выберите стратегию (ТФ и экспирация: 1 / 5 / 10 мин)</div>
+      <div id="strategyGrid" class="strategy-grid">
+        <button type="button" class="strat-btn active" data-strat="TREND_MA">
+          1. Тренд по MA
+          <span class="strat-sub">Откат по тренду • 5–10 мин</span>
+        </button>
+        <button type="button" class="strat-btn" data-strat="LEVEL_BOUNCE">
+          2. Отбой от уровня
+          <span class="strat-sub">Границы и зоны • 5–10 мин</span>
+        </button>
+        <button type="button" class="strat-btn" data-strat="RANGE_BREAK">
+          3. Пробой диапазона
+          <span class="strat-sub">Выход из боковика • 1–5 мин</span>
+        </button>
+        <button type="button" class="strat-btn" data-strat="MOMENTUM_IND">
+          4. Импульс + индик.
+          <span class="strat-sub">Разгон + сигналы • 1–5 мин</span>
+        </button>
+        <button type="button" class="strat-btn full-span" data-strat="QUIET_SCALP">
+          5. Тихий отбор (минимум минусов)
+          <span class="strat-sub">Строгий фильтр, частый ПРОПУСК при шуме • 1 / 5 / 10 мин</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label id="uploadLabel" for="fileInput" class="upload-box">
         <div id="uploadPlaceholder" class="upload-placeholder">
           <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="none" viewBox="0 0 24 24" stroke="#34d399" stroke-width="1.8" style="margin:0 auto;">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          <div class="upload-title">Выбрать скрин M30</div>
-          <div class="upload-hint">Анализ M30 • Прогноз и сделка на 1 час</div>
+          <div class="upload-title">Выбрать скрин графика</div>
+          <div class="upload-hint">Таймфреймы 1, 5, 10 мин • Автоподбор ТФ и времени</div>
         </div>
-        <img id="previewImg" class="preview-img" alt="График M30" />
-        <input id="fileInput" type="file" accept="image/*" style="display:none;" onchange="handleFile(event)" />
+        <img id="previewImg" class="preview-img" alt="График" />
+        <input id="fileInput" type="file" accept="image/*" style="display:none;" />
       </label>
 
-      <button type="button" class="paste-btn" onclick="pasteFromClipboard()">Вставить из буфера обмена</button>
+      <button id="pasteBtn" type="button" class="paste-btn">Вставить из буфера обмена</button>
     </div>
 
-    <button id="analyzeBtn" type="button" class="analyze-btn" disabled onclick="analyzeChart()">
-      <span id="btnText">ЗАГРУЗИТЕ СКРИНШОТ M30</span>
+    <button id="analyzeBtn" type="button" class="analyze-btn" disabled>
+      <span id="btnText">ЗАГРУЗИТЕ СКРИНШОТ</span>
     </button>
 
     <div id="errorBox" class="error-box"></div>
 
     <div id="resultCard" class="card result-card">
       <div class="result-top">
-        <span class="result-label">ПРОГНОЗ НА 1 ЧАС (M30)</span>
+        <span id="resStratBadge" class="result-label">СТРАТЕГИЯ</span>
         <span id="resPair" class="pair-badge">—</span>
       </div>
 
@@ -306,8 +358,20 @@
         </div>
 
         <div class="metric-box">
-          <div class="metric-title">ВЕРОЯТНОСТЬ ПРОХОДА</div>
+          <div class="metric-title">ВЕРОЯТНОСТЬ</div>
           <div id="resConfidence" class="metric-val">—</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="metric-box">
+          <div class="metric-title">ТАЙМФРЕЙМ</div>
+          <div id="resTimeframe" class="metric-val val-tf">—</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-title">ЭКСПИРАЦИЯ</div>
+          <div id="resExpiry" class="metric-val val-tf">—</div>
         </div>
       </div>
 
@@ -316,26 +380,21 @@
         <span id="resRecommended" class="rec-badge">—</span>
       </div>
 
-      <div class="rec-box">
-        <span class="result-label">ГРАФИК / СДЕЛКА</span>
-        <span class="metric-val val-exp" style="margin:0;font-size:15px;">M30 → 1 час</span>
-      </div>
-
       <div id="resReason" class="reason-box">—</div>
 
       <div id="tradeOutcomeBar" class="outcome-bar">
         <span style="font-size:12px;color:#94a3b8;">Итог прогноза:</span>
         <div class="outcome-btns">
-          <button id="currentWinBtn" type="button" class="btn-win" onclick="toggleCurrentOutcome('WIN')">+ ПЛЮС</button>
-          <button id="currentLossBtn" type="button" class="btn-loss" onclick="toggleCurrentOutcome('LOSS')">- МИНУС</button>
+          <button id="currentWinBtn" type="button" class="btn-win">+ ПЛЮС</button>
+          <button id="currentLossBtn" type="button" class="btn-loss">- МИНУС</button>
         </div>
       </div>
     </div>
 
     <div class="card">
       <div class="stats-top">
-        <span class="result-label">Статистика и прогнозы</span>
-        <button type="button" class="reset-btn" onclick="clearHistory()">СБРОС</button>
+        <span class="result-label">Статистика и журнал</span>
+        <button id="resetBtn" type="button" class="reset-btn">СБРОС</button>
       </div>
 
       <div class="grid-3">
@@ -344,7 +403,7 @@
           <div id="statChecks" class="stat-num">0</div>
         </div>
         <div class="stat-box">
-          <div class="metric-title">РЕКОМЕНД.</div>
+          <div class="metric-title">ВХОДОВ</div>
           <div id="statEntries" class="stat-num" style="color:#38bdf8;">0</div>
         </div>
         <div class="stat-box">
@@ -357,10 +416,12 @@
         <div class="history-empty">Журнал сигналов пуст</div>
       </div>
     </div>
+
+    <div id="runtimeTag" class="footer-tag">5 STRAT • 1/5/10M • JS OK</div>
   </div>
 
-  <div id="settingsModal" class="modal-backdrop" onclick="handleBackdropClick(event)">
-    <div class="modal-card" onclick="event.stopPropagation()">
+  <div id="settingsModal" class="modal-backdrop">
+    <div id="settingsCard" class="modal-card">
       <div class="modal-head">
         <h2 style="margin:0;font-size:14px;font-weight:900;text-transform:uppercase;color:#fff;">Настройки API</h2>
         <button id="closeSettingsBtn" type="button" class="close-btn" aria-label="Закрыть">✕</button>
@@ -368,434 +429,4 @@
 
       <div class="field">
         <label for="apiKeyInput">Gemini API Key</label>
-        <input id="apiKeyInput" type="text" class="input" placeholder="Вставьте ключ из AI Studio..." autocomplete="off" />
-      </div>
-
-      <div class="field">
-        <label for="modelSelect">Модель</label>
-        <select id="modelSelect" class="select">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (По умолчанию)</option>
-          <option value="gemini-3.5-flash">gemini-3.5-flash (Расширенная)</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <div class="range-row">
-          <span>Порог для «РЕКОМЕНДОВАНО»</span>
-          <span id="rangeVal" style="color:#34d399;">75%</span>
-        </div>
-        <input id="thresholdRange" type="range" min="60" max="90" value="75" class="range" />
-      </div>
-
-      <button id="saveSettingsBtn" type="button" class="save-btn">СОХРАНИТЬ</button>
-    </div>
-  </div>
-
-  <script>
-    const memStore = {};
-    function safeGet(k, def = '') {
-      try {
-        const v = window.localStorage ? window.localStorage.getItem(k) : null;
-        return v !== null ? v : (k in memStore ? memStore[k] : def);
-      } catch (e) {
-        return k in memStore ? memStore[k] : def;
-      }
-    }
-    function safeSet(k, v) {
-      memStore[k] = String(v);
-      try {
-        if (window.localStorage) window.localStorage.setItem(k, String(v));
-      } catch (e) {}
-    }
-    function safeRemove(k) {
-      delete memStore[k];
-      try {
-        if (window.localStorage) window.localStorage.removeItem(k);
-      } catch (e) {}
-    }
-
-    let marketType = 'REAL';
-    let currentImageBase64 = null;
-    let currentMimeType = 'image/jpeg';
-    let history = [];
-    try {
-      history = JSON.parse(safeGet('po_sniper_v7_history', '[]')) || [];
-    } catch (e) {
-      history = [];
-    }
-    let lastEntryId = null;
-
-    const modalEl = document.getElementById('settingsModal');
-    const apiKeyInput = document.getElementById('apiKeyInput');
-    const modelSelect = document.getElementById('modelSelect');
-    const thresholdRange = document.getElementById('thresholdRange');
-    const rangeVal = document.getElementById('rangeVal');
-
-    const savedKey = safeGet('po_gemini_key', '');
-    const savedModel = safeGet('po_gemini_model', 'gemini-3.5-flash-lite');
-    const savedThr = safeGet('po_gemini_threshold', '75');
-
-    apiKeyInput.value = savedKey;
-    modelSelect.value =
-      (savedModel === 'gemini-3.5-flash-lite' || savedModel === 'gemini-3.5-flash')
-        ? savedModel
-        : 'gemini-3.5-flash-lite';
-    thresholdRange.value = savedThr;
-    rangeVal.textContent = savedThr + '%';
-
-    thresholdRange.addEventListener('input', () => {
-      rangeVal.textContent = thresholdRange.value + '%';
-    });
-
-    document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
-    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
-    document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
-
-    function handleBackdropClick(e) {
-      if (e.target === modalEl) closeSettings();
-    }
-
-    function openSettings() {
-      apiKeyInput.value = safeGet('po_gemini_key', apiKeyInput.value);
-      modalEl.classList.add('open');
-    }
-
-    function closeSettings() {
-      modalEl.classList.remove('open');
-    }
-
-    function saveSettings() {
-      const key = apiKeyInput.value.trim();
-      safeSet('po_gemini_key', key);
-      safeSet('po_gemini_model', modelSelect.value);
-      safeSet('po_gemini_threshold', thresholdRange.value);
-      updateStatus();
-      closeSettings();
-    }
-
-    updateStatus();
-    renderHistory();
-
-    function updateStatus() {
-      const key = safeGet('po_gemini_key', '').trim();
-      const dot = document.getElementById('statusDot');
-      const sub = document.getElementById('statusSub');
-      if (key.length > 10) {
-        dot.className = 'dot ok';
-        sub.textContent = 'GEMINI VISION READY • M30 → 1Ч';
-        sub.className = 'sub ok';
-      } else {
-        dot.className = 'dot';
-        sub.textContent = 'ВСТАВЬТЕ КЛЮЧ В НАСТРОЙКАХ';
-        sub.className = 'sub';
-      }
-    }
-
-    function setMarket(type) {
-      marketType = type;
-      document.getElementById('btnReal').className = type === 'REAL' ? 'market-btn active-real' : 'market-btn';
-      document.getElementById('btnOtc').className = type === 'OTC' ? 'market-btn active-otc' : 'market-btn';
-    }
-
-    function loadImageFromDataUrl(dataUrl, mime) {
-      currentMimeType = mime || 'image/jpeg';
-      currentImageBase64 = dataUrl.split(',')[1];
-      const img = document.getElementById('previewImg');
-      img.src = dataUrl;
-      img.style.display = 'block';
-      document.getElementById('uploadPlaceholder').style.display = 'none';
-      document.getElementById('errorBox').style.display = 'none';
-
-      const btn = document.getElementById('analyzeBtn');
-      btn.disabled = false;
-      btn.className = 'analyze-btn ready';
-      document.getElementById('btnText').textContent = 'АНАЛИЗИРОВАТЬ M30 (НА 1 ЧАС)';
-    }
-
-    function handleFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => loadImageFromDataUrl(e.target.result, file.type);
-      reader.readAsDataURL(file);
-    }
-
-    async function pasteFromClipboard() {
-      try {
-        const items = await navigator.clipboard.read();
-        for (const item of items) {
-          const imgType = item.types.find(t => t.startsWith('image/'));
-          if (imgType) {
-            const blob = await item.getType(imgType);
-            const reader = new FileReader();
-            reader.onload = e => loadImageFromDataUrl(e.target.result, imgType);
-            reader.readAsDataURL(blob);
-            return;
-          }
-        }
-        showError('В буфере обмена нет картинки. Сначала сделай скриншот графика M30.');
-      } catch (err) {
-        showError('Браузер запретил доступ к буферу. Выбери скрин через верхнее окно из галереи.');
-      }
-    }
-
-    function showError(msg) {
-      const box = document.getElementById('errorBox');
-      box.textContent = msg;
-      box.style.display = 'block';
-    }
-
-    async function analyzeChart() {
-      if (!currentImageBase64) return;
-      const apiKey = safeGet('po_gemini_key', '').trim();
-      if (!apiKey) {
-        openSettings();
-        return;
-      }
-
-      const btn = document.getElementById('analyzeBtn');
-      const btnText = document.getElementById('btnText');
-      btn.disabled = true;
-      btn.className = 'analyze-btn';
-      btnText.textContent = 'АНАЛИЗ M30 (1 ЧАС)...';
-      document.getElementById('errorBox').style.display = 'none';
-
-      const model = safeGet('po_gemini_model', 'gemini-3.5-flash-lite');
-      const threshold = parseInt(safeGet('po_gemini_threshold', '75'), 10);
-
-      const prompt = `Ты — алгоритм технического анализа скриншотов графика M30 из терминала Pocket Option для прогноза и сделки с экспирацией ровно 1 час (2 свечи M30).
-Пользователь всегда подаёт график M30 и всегда делает прогноз и вход на 1 час.
-
-ЖЁСТКИЕ ПРАВИЛА ФИЛЬТРАЦИИ:
-1. Направление всегда указывай ТОЛЬКО "ВВЕРХ" или "ВНИЗ".
-2. Запрещено рекомендовать вход ПРОТИВ скользящей средней (MA/EMA):
-   - Если цена явно ниже скользящей средней и MA наклонена вниз — приоритет только "ВНИЗ" (вход вверх против MA не рекомендуется).
-   - Если цена явно выше скользящей средней и MA наклонена вверх — приоритет только "ВВЕРХ" (вход вниз против MA не рекомендуется).
-3. Если на графике выраженный ФЛЭТ (узкий боковик, плоская MA, частые перехлёсты свечей через линию) — ставь flat: true и recommended: false, снижая confidence ниже ${threshold}.
-4. Если на скриншоте не видна чёткая скользящая средняя или структура слабая для удержания позиции на 1 час — ставь ma_aligned: false и recommended: false.
-5. Режим рынка: ${marketType === 'OTC' ? 'POCKET OPTION OTC (учитывай уровни, границы канала и ложные пробои, но не рекомендуй при флэте или против явной MA)' : 'БИРЖА REAL (приоритет движения по тренду M30, скользящей средней и уровням на 1 час)'}.
-6. Дай краткое пояснение reason (до 12 слов на русском).
-
-Ответь СТРОГО валидным JSON без markdown:
-{"pair":"EUR/USD","direction":"ВВЕРХ","confidence":80,"timeframe":"M30","expiry":"1 час","flat":false,"ma_aligned":true,"recommended":true,"reason":"Тренд и MA вверх на M30, подходит под 1 час"}`;
-
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: currentMimeType, data: currentImageBase64 } }
-              ]
-            }],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: 'application/json'
-            }
-          })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          const apiMsg = data?.error?.message || `HTTP ${response.status}`;
-          if (response.status === 401) {
-            throw new Error(`Ошибка авторизации (401): ${apiMsg}. Проверь ключ в настройках.`);
-          }
-          if (apiMsg.toLowerCase().includes('location') || response.status === 403) {
-            throw new Error(`Региональный блок Google API (${response.status}): включи VPN/прокси.`);
-          }
-          throw new Error(`Ошибка Google API (${response.status}): ${apiMsg}`);
-        }
-
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('Пустой ответ от модели.');
-
-        const cleanJson = rawText.replace(/```json|```/g, '').trim();
-        const parsed = JSON.parse(cleanJson);
-
-        let conf = Math.max(40, Math.min(95, parseInt(parsed.confidence, 10) || 60));
-        const dir = String(parsed.direction || '').toUpperCase().includes('ВНИЗ') ? 'ВНИЗ' : 'ВВЕРХ';
-        const isFlat = Boolean(parsed.flat);
-        const maAligned = parsed.ma_aligned !== false;
-
-        let reason = String(parsed.reason || '').trim();
-        if (isFlat) {
-          conf = Math.min(conf, threshold - 5);
-          reason = reason || 'Флэт на M30 — вход на 1 час не рекомендован';
-        } else if (!maAligned) {
-          conf = Math.min(conf, threshold - 4);
-          reason = reason || 'Нет подтверждения по MA — не рекомендовано';
-        } else if (!reason) {
-          reason = conf >= threshold ? 'Сигнал по тренду M30 на 1 час, флэта нет' : 'Вероятность ниже порога фильтра';
-        }
-
-        conf = Math.max(35, Math.min(95, conf));
-        const rec = !isFlat && maAligned && conf >= threshold;
-
-        renderResult({
-          pair: parsed.pair || 'PO АССЕТ',
-          direction: dir,
-          confidence: conf,
-          recommended: rec,
-          reason
-        });
-      } catch (err) {
-        if (err.message.includes('Failed to fetch')) {
-          showError('Нет связи с сервером Google (Failed to fetch). Проверь интернет или включи VPN.');
-        } else {
-          showError(err.message);
-        }
-      } finally {
-        btn.disabled = false;
-        btn.className = 'analyze-btn ready';
-        btnText.textContent = 'АНАЛИЗИРОВАТЬ M30 (НА 1 ЧАС)';
-      }
-    }
-
-    function syncCurrentOutcomeButtons() {
-      const winBtn = document.getElementById('currentWinBtn');
-      const lossBtn = document.getElementById('currentLossBtn');
-      winBtn.className = 'btn-win';
-      lossBtn.className = 'btn-loss';
-
-      if (!lastEntryId) return;
-      const item = history.find(h => h.id === lastEntryId);
-      if (!item) return;
-      if (item.outcome === 'WIN') winBtn.className = 'btn-win active';
-      if (item.outcome === 'LOSS') lossBtn.className = 'btn-loss active';
-    }
-
-    function renderResult(res) {
-      const card = document.getElementById('resultCard');
-      const dirEl = document.getElementById('resDirection');
-      const confEl = document.getElementById('resConfidence');
-      const recEl = document.getElementById('resRecommended');
-      const pairEl = document.getElementById('resPair');
-      const reasonEl = document.getElementById('resReason');
-      const outcomeBar = document.getElementById('tradeOutcomeBar');
-
-      pairEl.textContent = `${res.pair} • ${marketType}`;
-      confEl.textContent = `${res.confidence}%`;
-      reasonEl.textContent = res.reason;
-
-      if (res.direction === 'ВВЕРХ') {
-        dirEl.textContent = '▲ ВВЕРХ';
-        dirEl.className = 'metric-val val-up';
-        card.className = 'card result-card up';
-      } else {
-        dirEl.textContent = '▼ ВНИЗ';
-        dirEl.className = 'metric-val val-down';
-        card.className = 'card result-card down';
-      }
-
-      if (res.recommended) {
-        recEl.textContent = 'РЕКОМЕНДОВАНО';
-        recEl.className = 'rec-badge rec-yes';
-        confEl.className = 'metric-val val-up';
-        confEl.style.color = '';
-      } else {
-        recEl.textContent = 'НЕ РЕКОМЕНДОВАНО';
-        recEl.className = 'rec-badge rec-no';
-        confEl.className = 'metric-val';
-        confEl.style.color = '#fbbf24';
-      }
-
-      card.style.display = 'block';
-      outcomeBar.style.display = 'flex';
-
-      const entry = {
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
-        pair: res.pair,
-        direction: res.direction,
-        confidence: res.confidence,
-        recommended: res.recommended,
-        outcome: 'PENDING'
-      };
-      lastEntryId = entry.id;
-      history.unshift(entry);
-      if (history.length > 50) history.pop();
-      safeSet('po_sniper_v7_history', JSON.stringify(history));
-      syncCurrentOutcomeButtons();
-      renderHistory();
-    }
-
-    function setItemOutcome(id, status) {
-      const item = history.find(h => h.id === id);
-      if (!item) return;
-      item.outcome = item.outcome === status ? 'PENDING' : status;
-      safeSet('po_sniper_v7_history', JSON.stringify(history));
-      syncCurrentOutcomeButtons();
-      renderHistory();
-    }
-
-    function toggleCurrentOutcome(status) {
-      if (!lastEntryId) return;
-      setItemOutcome(lastEntryId, status);
-    }
-
-    function clearHistory() {
-      history = [];
-      lastEntryId = null;
-      safeRemove('po_sniper_v7_history');
-      syncCurrentOutcomeButtons();
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const checks = history.length;
-      const entries = history.filter(h => h.recommended).length;
-      const wins = history.filter(h => h.outcome === 'WIN').length;
-      const losses = history.filter(h => h.outcome === 'LOSS').length;
-      const closed = wins + losses;
-      const wr = closed > 0 ? Math.round((wins / closed) * 100) : 0;
-
-      document.getElementById('statChecks').textContent = checks;
-      document.getElementById('statEntries').textContent = entries;
-      document.getElementById('statWinrate').textContent = wr + '%';
-
-      const list = document.getElementById('historyList');
-      if (history.length === 0) {
-        list.innerHTML = '<div class="history-empty">Журнал сигналов пуст</div>';
-        return;
-      }
-
-      list.innerHTML = history.slice(0, 20).map(h => {
-        const col = h.direction === 'ВВЕРХ' ? '#34d399' : '#fb7185';
-        const mark = h.recommended ? 'РЕК' : 'НЕ РЕК';
-        const statusText = h.outcome === 'WIN'
-          ? '<span style="color:#34d399;font-weight:800;">+ ПЛЮС</span>'
-          : h.outcome === 'LOSS'
-          ? '<span style="color:#fb7185;font-weight:800;">- МИНУС</span>'
-          : '<span style="color:#64748b;">не отмечено</span>';
-
-        const plusCls = h.outcome === 'WIN' ? 'mark-mini plus-on' : 'mark-mini';
-        const minusCls = h.outcome === 'LOSS' ? 'mark-mini minus-on' : 'mark-mini';
-
-        return `
-          <div class="history-item">
-            <div class="history-left">
-              <div>
-                <span style="color:#64748b;font-family:monospace;margin-right:6px;">${h.time}</span>
-                <strong style="color:#e2e8f0;">${h.pair}</strong>
-                <span style="color:#64748b;margin-left:4px;">M30→1ч</span>
-              </div>
-              <div class="history-meta" style="color:${col};font-weight:700;">
-                ${h.direction} • ${h.confidence}% • ${mark} • ${statusText}
-              </div>
-            </div>
-            <div class="history-actions">
-              <button type="button" class="${plusCls}" onclick="setItemOutcome(${h.id}, 'WIN')" title="Плюс">+</button>
-              <button type="button" class="${minusCls}" onclick="setItemOutcome(${h.id}, 'LOSS')" title="Минус">-</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-  </script>
-</body>
-</html>
+        <input id="apiKeyInput" type="text" class="input" plac
