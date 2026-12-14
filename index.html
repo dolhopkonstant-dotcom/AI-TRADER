@@ -4,79 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="PO Sniper Pro" />
   <title>PO Vision Sniper • 5 Стратегий</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23090d16'/%3E%3Ccircle cx='64' cy='64' r='38' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Ccircle cx='64' cy='64' r='10' fill='%2310b981'/%3E%3Cline x1='64' y1='10' x2='64' y2='34' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='64' y1='94' x2='64' y2='118' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='10' y1='64' x2='34' y2='64' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='94' y1='64' x2='118' y2='64' stroke='%2310b981' stroke-width='6'/%3E%3C/svg%3E" />
 
-  <script>
-    (function setupPWA() {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext('2d');
-
-        ctx.fillStyle = '#090d16';
-        ctx.fillRect(0, 0, 512, 512);
-
-        ctx.strokeStyle = '#10b981';
-        ctx.lineWidth = 28;
-        ctx.beginPath();
-        ctx.arc(256, 256, 150, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = '#10b981';
-        ctx.beginPath();
-        ctx.arc(256, 256, 36, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.lineWidth = 22;
-        ctx.beginPath();
-        ctx.moveTo(256, 40); ctx.lineTo(256, 125);
-        ctx.moveTo(256, 387); ctx.lineTo(256, 472);
-        ctx.moveTo(40, 256); ctx.lineTo(125, 256);
-        ctx.moveTo(387, 256); ctx.lineTo(472, 256);
-        ctx.stroke();
-
-        const iconPng = canvas.toDataURL('image/png');
-        const appleIcon = document.createElement('link');
-        appleIcon.rel = 'apple-touch-icon';
-        appleIcon.href = iconPng;
-        document.head.appendChild(appleIcon);
-
-        const manifest = {
-          name: 'PO Vision Sniper 5 Strategies',
-          short_name: 'PO Sniper',
-          start_url: './',
-          scope: './',
-          display: 'standalone',
-          background_color: '#090d16',
-          theme_color: '#090d16',
-          orientation: 'portrait',
-          icons: [{ src: iconPng, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
-        };
-
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (e) {}
-    })();
-  </script>
-
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
       margin: 0;
       padding: 0 16px 40px;
       background-color: #090d16;
       color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+    button, label, input, select {
+      touch-action: manipulation;
     }
     .app { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; min-height: 100vh; }
     .header {
@@ -91,18 +34,18 @@
     .sub.ok { color: #34d399; }
 
     .gear-btn {
-      width: 42px; height: 42px; border-radius: 12px;
+      width: 44px; height: 44px; border-radius: 12px;
       background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .gear-btn:active { transform: scale(0.95); }
+    .gear-btn:active { transform: scale(0.96); }
 
     .market-switch {
       margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
       padding: 4px; border-radius: 12px; background: #0f172a; border: 1px solid #1e293b;
     }
     .market-btn {
-      padding: 10px; border: none; border-radius: 9px; cursor: pointer;
+      padding: 11px; border: none; border-radius: 9px; cursor: pointer;
       font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
       background: transparent; color: #94a3b8;
     }
@@ -137,10 +80,10 @@
       width: 100%; height: 185px; border-radius: 12px; border: 2px dashed #334155;
       background: rgba(2, 6, 23, 0.75); overflow: hidden; cursor: pointer; position: relative;
     }
-    .upload-placeholder { text-align: center; padding: 0 16px; }
+    .upload-placeholder { text-align: center; padding: 0 16px; pointer-events: none; }
     .upload-title { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #e2e8f0; margin-top: 8px; }
     .upload-hint { font-size: 11px; color: #64748b; margin-top: 4px; }
-    .preview-img { width: 100%; height: 100%; object-fit: contain; background: #000; display: none; }
+    .preview-img { width: 100%; height: 100%; object-fit: contain; background: #000; display: none; pointer-events: none; }
 
     .paste-btn {
       margin-top: 10px; width: 100%; padding: 11px; border-radius: 12px;
@@ -245,7 +188,7 @@
     }
 
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 999;
+      display: none; position: fixed; inset: 0; z-index: 9999;
       background: rgba(0, 0, 0, 0.85); align-items: flex-end; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
@@ -257,7 +200,7 @@
       display: flex; align-items: center; justify-content: space-between;
       padding-bottom: 12px; border-bottom: 1px solid #1e293b;
     }
-    .close-btn { background: none; border: none; color: #94a3b8; font-size: 20px; cursor: pointer; padding: 0 6px; }
+    .close-btn { background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; padding: 0 8px; }
     .field { margin-top: 14px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
     .input, .select {
@@ -284,8 +227,8 @@
           <p id="statusSub" class="sub">ВСТАВЬТЕ КЛЮЧ В НАСТРОЙКАХ</p>
         </div>
       </div>
-      <button id="openSettingsBtn" type="button" class="gear-btn" aria-label="Настройки">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <button type="button" class="gear-btn" data-action="open-settings" aria-label="Настройки">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="pointer-events:none;">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
@@ -293,8 +236,8 @@
     </header>
 
     <div class="market-switch">
-      <button id="btnReal" type="button" class="market-btn active-real">БИРЖА (REAL)</button>
-      <button id="btnOtc" type="button" class="market-btn">ОТС РЫНОК</button>
+      <button id="btnReal" type="button" class="market-btn active-real" data-action="market-real">БИРЖА (REAL)</button>
+      <button id="btnOtc" type="button" class="market-btn" data-action="market-otc">ОТС РЫНОК</button>
     </div>
 
     <div class="card">
@@ -324,7 +267,7 @@
     </div>
 
     <div class="card">
-      <label id="uploadLabel" for="fileInput" class="upload-box">
+      <label for="fileInput" class="upload-box">
         <div id="uploadPlaceholder" class="upload-placeholder">
           <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="none" viewBox="0 0 24 24" stroke="#34d399" stroke-width="1.8" style="margin:0 auto;">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -333,13 +276,13 @@
           <div class="upload-hint">Таймфреймы 1, 5, 10 мин • Автоподбор ТФ и времени</div>
         </div>
         <img id="previewImg" class="preview-img" alt="График" />
-        <input id="fileInput" type="file" accept="image/*" style="display:none;" />
       </label>
+      <input id="fileInput" type="file" accept="image/*" style="display:none;" />
 
-      <button id="pasteBtn" type="button" class="paste-btn">Вставить из буфера обмена</button>
+      <button type="button" class="paste-btn" data-action="paste-clip">Вставить из буфера обмена</button>
     </div>
 
-    <button id="analyzeBtn" type="button" class="analyze-btn" disabled>
+    <button id="analyzeBtn" type="button" class="analyze-btn" data-action="analyze" disabled>
       <span id="btnText">ЗАГРУЗИТЕ СКРИНШОТ</span>
     </button>
 
@@ -385,8 +328,8 @@
       <div id="tradeOutcomeBar" class="outcome-bar">
         <span style="font-size:12px;color:#94a3b8;">Итог прогноза:</span>
         <div class="outcome-btns">
-          <button id="currentWinBtn" type="button" class="btn-win">+ ПЛЮС</button>
-          <button id="currentLossBtn" type="button" class="btn-loss">- МИНУС</button>
+          <button id="currentWinBtn" type="button" class="btn-win" data-action="cur-win">+ ПЛЮС</button>
+          <button id="currentLossBtn" type="button" class="btn-loss" data-action="cur-loss">- МИНУС</button>
         </div>
       </div>
     </div>
@@ -394,7 +337,7 @@
     <div class="card">
       <div class="stats-top">
         <span class="result-label">Статистика и журнал</span>
-        <button id="resetBtn" type="button" class="reset-btn">СБРОС</button>
+        <button type="button" class="reset-btn" data-action="reset-hist">СБРОС</button>
       </div>
 
       <div class="grid-3">
@@ -417,16 +360,68 @@
       </div>
     </div>
 
-    <div id="runtimeTag" class="footer-tag">5 STRAT • 1/5/10M • JS OK</div>
+    <div id="runtimeTag" class="footer-tag">5 STRAT • 1/5/10M • READY</div>
   </div>
 
-  <div id="settingsModal" class="modal-backdrop">
+  <div id="settingsModal" class="modal-backdrop" data-action="backdrop-close">
     <div id="settingsCard" class="modal-card">
       <div class="modal-head">
         <h2 style="margin:0;font-size:14px;font-weight:900;text-transform:uppercase;color:#fff;">Настройки API</h2>
-        <button id="closeSettingsBtn" type="button" class="close-btn" aria-label="Закрыть">✕</button>
+        <button type="button" class="close-btn" data-action="close-settings" aria-label="Закрыть">✕</button>
       </div>
 
       <div class="field">
         <label for="apiKeyInput">Gemini API Key</label>
-        <input id="apiKeyInput" type="text" class="input" plac
+        <input id="apiKeyInput" type="text" class="input" placeholder="Вставьте ключ из AI Studio..." autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="modelSelect">Модель</label>
+        <select id="modelSelect" class="select">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (По умолчанию)</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash (Расширенная)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="range-row">
+          <span>Порог для «РЕКОМЕНДОВАНО»</span>
+          <span id="rangeVal" style="color:#34d399;">78%</span>
+        </div>
+        <input id="thresholdRange" type="range" min="65" max="90" value="78" class="range" />
+      </div>
+
+      <button type="button" class="save-btn" data-action="save-settings">СОХРАНИТЬ</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const memStore = {};
+      function safeGet(k, def) {
+        try {
+          if (window.localStorage) {
+            const v = window.localStorage.getItem(k);
+            if (v !== null) return v;
+          }
+        } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : (def !== undefined ? def : '');
+      }
+      function safeSet(k, v) {
+        memStore[k] = String(v);
+        try {
+          if (window.localStorage) window.localStorage.setItem(k, String(v));
+        } catch (e) {}
+      }
+      function safeRemove(k) {
+        delete memStore[k];
+        try {
+          if (window.localStorage) window.localStorage.removeItem(k);
+        } catch (e) {}
+      }
+
+      function showError(msg) {
+        const box = document.getElementById('errorBox');
+        if (!box) return;
+        box.textContent = msg;
+        box.style.displ
