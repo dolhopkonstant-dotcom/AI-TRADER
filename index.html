@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
   <meta name="google" content="notranslate" />
-  <title>PO Vision Sniper - 5 Strategies & Risk Guard</title>
-
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23090d16'/%3E%3Ccircle cx='64' cy='64' r='38' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Ccircle cx='64' cy='64' r='10' fill='%2310b981'/%3E%3Cline x1='64' y1='10' x2='64' y2='34' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='64' y1='94' x2='64' y2='118' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='10' y1='64' x2='34' y2='64' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='94' y1='64' x2='118' y2='64' stroke='%2310b981' stroke-width='6'/%3E%3C/svg%3E" />
+  <title>PO Sniper - 5 Strategies & Risk Guard</title>
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -19,9 +17,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       touch-action: manipulation;
     }
-    button, label, input, select {
-      touch-action: manipulation;
-    }
+    button, label, input, select { touch-action: manipulation; }
     .app { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; min-height: 100vh; }
     .header {
       display: flex; align-items: center; justify-content: space-between;
@@ -40,6 +36,7 @@
       width: 44px; height: 44px; border-radius: 12px;
       background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
+      font-size: 18px; font-weight: 800;
     }
     .gear-btn:active { transform: scale(0.96); }
 
@@ -128,7 +125,7 @@
       background: rgba(16, 185, 129, 0.14); border-color: #10b981; color: #fff;
     }
     .strat-btn.full-span { grid-column: 1 / -1; }
-    .strat-sub { display: block; font-size: 10px; color: #64748b; font-weight: 600; margin-top: 2px; }
+    .strat-sub { display: block; font-size: 10px; color: #64748b; font-weight: 600; margin-top: 2px; pointer-events: none; }
     .strat-btn.active .strat-sub { color: #6ee7b7; }
 
     .upload-box {
@@ -281,15 +278,10 @@
         <span id="statusDot" class="dot"></span>
         <div>
           <h1 class="title">PO SNIPER • 5 СТРАТЕГИЙ</h1>
-          <p id="statusSub" class="sub">ВСТАВЬТЕ КЛЮЧ В НАСТРОЙКАХ</p>
+          <p id="statusSub" class="sub">ЗАГРУЗКА...</p>
         </div>
       </div>
-      <button type="button" class="gear-btn" data-action="open-settings" aria-label="Настройки">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="pointer-events:none;">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-      </button>
+      <button type="button" class="gear-btn" data-action="open-settings" aria-label="Настройки">⚙</button>
     </header>
 
     <div class="market-switch">
@@ -365,9 +357,6 @@
     <div class="card">
       <label for="fileInput" class="upload-box">
         <div id="uploadPlaceholder" class="upload-placeholder">
-          <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="none" viewBox="0 0 24 24" stroke="#34d399" stroke-width="1.8" style="margin:0 auto;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
           <div class="upload-title">Выбрать скрин графика</div>
           <div class="upload-hint">Таймфреймы 1, 5, 10 мин • Автоподбор ТФ и времени</div>
         </div>
@@ -409,4 +398,56 @@
         </div>
 
         <div class="metric-box">
-          <div class="metric-
+          <div class="metric-title">ЭКСПИРАЦИЯ</div>
+          <div id="resExpiry" class="metric-val val-tf">—</div>
+        </div>
+      </div>
+
+      <div class="rec-box">
+        <span class="result-label">ВЕРОЯТНОСТЬ И СТАТУС</span>
+        <span id="resRecommended" class="rec-badge">—</span>
+      </div>
+
+      <div id="resReason" class="reason-box">—</div>
+
+      <div id="tradeOutcomeBar" class="outcome-bar">
+        <span style="font-size:12px;color:#94a3b8;">Итог сделки:</span>
+        <div class="outcome-btns">
+          <button id="currentWinBtn" type="button" class="btn-win" data-action="cur-win">+ ПЛЮС</button>
+          <button id="currentLossBtn" type="button" class="btn-loss" data-action="cur-loss">- МИНУС</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats-top">
+        <span class="result-label">Статистика и журнал</span>
+        <button type="button" class="reset-btn" data-action="reset-hist">НОВЫЙ ДЕНЬ / СБРОС</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="stat-box">
+          <div class="metric-title">ПРОВЕРОК</div>
+          <div id="statChecks" class="stat-num">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="metric-title">ВХОДОВ</div>
+          <div id="statEntries" class="stat-num" style="color:#38bdf8;">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="metric-title">ВИНРЕЙТ</div>
+          <div id="statWinrate" class="stat-num" style="color:#34d399;">0%</div>
+        </div>
+      </div>
+
+      <div id="historyList" class="history-list">
+        <div class="history-empty">Журнал сигналов пуст</div>
+      </div>
+    </div>
+
+    <div id="runtimeTag" class="footer-tag">5 STRAT • 3-STEP MAX • +15% GOAL • OK</div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop" data-action="backdrop-close">
+    <div id="settingsCard" class="modal-card">
+  
