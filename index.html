@@ -1,525 +1,514 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google" content="notranslate" />
-  <title>PO Sniper</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 16px 16px 50px;
-      background: #090d16;
-      color: #f1f5f9;
-      font-family: Arial, sans-serif;
-    }
-    .app { max-width: 440px; margin: 0 auto; }
-    .header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 12px; border-bottom: 1px solid #1e293b;
-    }
-    .title { margin: 0; font-size: 16px; font-weight: 900; color: #fff; }
-    .sub { margin: 4px 0 0; font-size: 11px; color: #34d399; font-family: monospace; }
-    .btn {
-      padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;
-      background: #1e293b; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .btn-green {
-      background: #059669; border-color: #10b981; color: #fff;
-    }
-    .btn-active {
-      background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #fff;
-    }
-    .card {
-      margin-top: 12px; padding: 14px; border-radius: 14px;
-      background: #111827; border: 1px solid #1f2937;
-    }
-    .lbl { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 8px; }
-    .row { display: flex; gap: 8px; }
-    .inp {
-      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #334155;
-      background: #020617; color: #fff; font-size: 14px;
-    }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; text-align: center; }
-    .box { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 8px; }
-    .num { font-size: 15px; font-weight: 900; margin-top: 4px; color: #34d399; }
-    .upload {
-      display: block; padding: 24px 12px; text-align: center; border-radius: 12px;
-      border: 2px dashed #334155; background: #020617; cursor: pointer;
-    }
-    .preview { width: 100%; max-height: 200px; object-fit: contain; display: none; margin-top: 8px; }
-    .analyze {
-      margin-top: 12px; width: 100%; padding: 14px; border-radius: 14px;
-      border: none; background: #10b981; color: #022c22; font-size: 14px; font-weight: 900; cursor: pointer;
-    }
-    .analyze:disabled { background: #1e293b; color: #64748b; }
-    .err {
-      display: none; margin-top: 10px; padding: 10px; border-radius: 10px;
-      background: #450a0a; border: 1px solid #f43f5e; color: #fecdd3; font-size: 12px;
-    }
-    .res { display: none; }
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-      align-items: center; justify-content: center; padding: 16px; z-index: 999;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 400px; background: #0f172a; border: 1px solid #334155;
-      border-radius: 14px; padding: 16px;
-    }
-    .dbg { margin-top: 14px; font-size: 11px; color: #64748b; font-family: monospace; word-break: break-all; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b10">
+<title>PO SNIPER 2.1</title>
+<style>
+:root {
+  --bg:#090b10;
+  --panel:#121722;
+  --panel2:#192231;
+  --red:#ff344f;
+  --green:#20d99a;
+  --text:#edf2fa;
+  --muted:#8491a5;
+  --border:#273246;
+  --yellow:#ffc857;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;padding:16px;
+}
+.app{max-width:650px;margin:auto}
+header{text-align:center;padding:15px 0 20px}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--red)}
+.subtitle{font-size:11px;color:var(--muted);letter-spacing:3px;margin-top:6px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:15px;padding:16px;margin-bottom:13px;
+}
+.section-title{
+  font-size:12px;color:var(--muted);font-weight:bold;
+  letter-spacing:1px;margin-bottom:13px;
+}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1;min-width:0}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:7px}
+select,input{
+  width:100%;background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);border-radius:9px;
+  padding:12px;font-size:14px;outline:none;
+}
+input[type=file]{font-size:12px}
+button{
+  border:0;border-radius:10px;padding:13px;
+  font-size:13px;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--red);color:white;width:100%}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.green{background:var(--green);color:#07130f}
+.red{background:var(--red);color:white}
+.mode button{width:100%;background:var(--panel2);color:var(--muted);border:1px solid var(--border)}
+.mode button.active{background:#351923;border-color:var(--red);color:white}
+#preview{
+  width:100%;max-height:260px;object-fit:contain;
+  border-radius:10px;background:#080a0e;display:none;margin-top:12px;
+}
+.status{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+.result{
+  text-align:center;padding:20px 10px;background:#0d121b;
+  border:1px solid var(--border);border-radius:12px;
+}
+.signal{font-size:32px;font-weight:900;margin:8px 0}
+.call{color:var(--green)}
+.put{color:var(--red)}
+.skip{color:var(--yellow)}
+.details{font-size:13px;line-height:1.8;color:#c1cad8;text-align:left;margin-top:15px}
+.metric{background:var(--panel2);padding:12px;border-radius:10px;text-align:center}
+.metric b{display:block;font-size:20px;margin-bottom:4px}
+.metric small{color:var(--muted);font-size:10px}
+.history-item{
+  padding:10px 0;border-bottom:1px solid var(--border);
+  font-size:12px;display:flex;justify-content:space-between;gap:8px;
+}
+.note{font-size:11px;color:var(--muted);line-height:1.5}
+.hidden{display:none!important}
+.footer{text-align:center;color:#566174;font-size:10px;padding:15px}
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <div>
-        <h1 class="title">PO SNIPER • 5 СТРАТЕГИЙ</h1>
-        <div id="statusSub" class="sub">КОЛЕНО 1/3 • ГОТОВО</div>
-      </div>
-      <button type="button" id="openSetBtn" class="btn">НАСТРОЙКИ</button>
-    </div>
+<div class="app">
 
-    <div class="card">
-      <div class="lbl">Рынок</div>
-      <div class="row">
-        <button type="button" id="realBtn" class="btn btn-green" style="flex:1;">БИРЖА (REAL)</button>
-        <button type="button" id="otcBtn" class="btn" style="flex:1;">ОТС РЫНОК</button>
-      </div>
-    </div>
+<header>
+  <div class="logo">PO <span>SNIPER</span></div>
+  <div class="subtitle">AI TRADING ANALYZER 2.1</div>
+</header>
 
-    <div class="card">
-      <div class="lbl">Баланс, лесенка (макс. 3 колена) и цель +15%</div>
-      <div class="row">
-        <input type="number" id="balInput" class="inp" value="1000" />
-        <button type="button" id="setBalBtn" class="btn btn-green">ЗАДАТЬ</button>
-      </div>
-      <div class="grid3">
-        <div class="box"><div class="lbl" style="margin:0;">СТАВКА</div><div id="stakeOut" class="num">10</div></div>
-        <div class="box"><div class="lbl" style="margin:0;">КОЛЕНО</div><div id="stepOut" class="num" style="color:#38bdf8;">1 / 3</div></div>
-        <div class="box"><div class="lbl" style="margin:0;">ПРОФИТ</div><div id="profitOut" class="num" style="color:#fff;">0.0%</div></div>
-      </div>
-      <div id="goalInfo" style="margin-top:8px;font-size:11px;color:#94a3b8;font-family:monospace;">Цель +15%: 1150 (сейчас 1000)</div>
-      <div id="stopBanner" style="display:none;margin-top:10px;padding:10px;border-radius:10px;background:#450a0a;color:#fecdd3;font-size:12px;">
-        <div id="stopText"></div>
-        <button type="button" id="resetDayBtn" class="btn btn-green" style="margin-top:8px;">НОВЫЙ ДЕНЬ / СБРОС</button>
-      </div>
-    </div>
+<div class="card">
+  <div class="section-title">ПАРАМЕТРЫ АНАЛИЗА</div>
 
-    <div class="card">
-      <div class="lbl">Стратегия (ТФ и экспирация: 1 / 5 / 10 мин)</div>
-      <div class="grid2">
-        <button type="button" class="btn btn-active strat-btn" data-s="TREND_MA">1. Тренд по MA (5–10м)</button>
-        <button type="button" class="btn strat-btn" data-s="LEVEL_BOUNCE">2. Отбой от уровня (5–10м)</button>
-        <button type="button" class="btn strat-btn" data-s="RANGE_BREAK">3. Пробой диап. (1–5м)</button>
-        <button type="button" class="btn strat-btn" data-s="MOMENTUM_IND">4. Импульс + инд. (1–5м)</button>
-      </div>
-      <button type="button" class="btn strat-btn" data-s="QUIET_SCALP" style="width:100%;margin-top:8px;">
-        5. Тихий отбор — частый ПРОПУСК при шуме (1/5/10м)
-      </button>
-    </div>
-
-    <div class="card">
-      <label for="fileInp" class="upload">
-        <div id="upText" style="font-size:13px;font-weight:700;color:#34d399;">ВЫБРАТЬ СКРИН ГРАФИКА</div>
-        <div style="font-size:11px;color:#64748b;margin-top:4px;">1, 5 или 10 мин</div>
-      </label>
-      <input type="file" id="fileInp" accept="image/*" style="display:none;" />
-      <img id="prevImg" class="preview" alt="Скрин" />
-    </div>
-
-    <button type="button" id="runBtn" class="analyze" disabled>ЗАГРУЗИТЕ СКРИНШОТ</button>
-    <div id="errBox" class="err"></div>
-
-    <div id="resCard" class="card res">
-      <div id="resPair" style="font-weight:900;font-size:14px;">—</div>
-      <div class="grid2">
-        <div class="box"><div class="lbl" style="margin:0;">СИГНАЛ</div><div id="resDir" class="num">—</div></div>
-        <div class="box"><div class="lbl" style="margin:0;">СТАВКА</div><div id="resStake" class="num">—</div></div>
-      </div>
-      <div class="grid2">
-        <div class="box"><div class="lbl" style="margin:0;">ТАЙМФРЕЙМ</div><div id="resTf" class="num" style="color:#38bdf8;">—</div></div>
-        <div class="box"><div class="lbl" style="margin:0;">ЭКСПИРАЦИЯ</div><div id="resExp" class="num" style="color:#38bdf8;">—</div></div>
-      </div>
-      <div id="resMeta" style="margin-top:10px;font-size:12px;color:#cbd5e1;"></div>
-      <div class="row" style="margin-top:12px;">
-        <button type="button" id="winBtn" class="btn btn-green" style="flex:1;">+ ПЛЮС</button>
-        <button type="button" id="lossBtn" class="btn" style="flex:1;background:#881337;border-color:#f43f5e;">- МИНУС</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="lbl" style="margin:0;">Журнал</span>
-        <button type="button" id="clearBtn" class="btn" style="padding:5px 8px;font-size:10px;">СБРОС ДНЯ</button>
-      </div>
-      <div id="logBox" style="margin-top:8px;font-size:12px;color:#94a3b8;">Пока пусто</div>
-    </div>
-
-    <div id="dbgBox" class="dbg">READY • gemini-3.5-flash-lite</div>
+  <div class="row mode">
+    <button id="realBtn" class="active" onclick="setMode('REAL')">REAL</button>
+    <button id="otcBtn" onclick="setMode('OTC')">OTC</button>
   </div>
 
-  <div id="setModal" class="modal">
-    <div class="modal-box">
-      <div style="font-weight:900;font-size:14px;margin-bottom:10px;">Настройки</div>
-      <div class="lbl">Gemini API Key</div>
-      <input type="text" id="keyInp" class="inp" style="width:100%;" placeholder="AIza..." />
-      <div class="lbl" style="margin-top:10px;">Модель</div>
-      <select id="modelSel" class="inp" style="width:100%;">
-        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (По умолчанию)</option>
-        <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+  <div class="row" style="margin-top:14px">
+    <div>
+      <label>Таймфрейм скриншота</label>
+      <select id="timeframe">
+        <option value="M1">M1</option>
+        <option value="M5" selected>M5</option>
+        <option value="M15">M15</option>
+        <option value="M30">M30</option>
+        <option value="H1">H1</option>
       </select>
-      <div class="lbl" style="margin-top:10px;">Выплата (например 0.82)</div>
-      <input type="number" step="0.01" id="payInp" class="inp" style="width:100%;" value="0.82" />
-      <div class="row" style="margin-top:14px;">
-        <button type="button" id="saveSetBtn" class="btn btn-green" style="flex:1;">СОХРАНИТЬ</button>
-        <button type="button" id="closeSetBtn" class="btn">ЗАКРЫТЬ</button>
-      </div>
+    </div>
+    <div>
+      <label>Экспирация</label>
+      <select id="expiry">
+        <option value="1 минута">1 минута</option>
+        <option value="5 минут" selected>5 минут</option>
+        <option value="15 минут">15 минут</option>
+        <option value="30 минут">30 минут</option>
+        <option value="1 час">1 час</option>
+      </select>
     </div>
   </div>
 
-  <script>
-    var apiKey = '';
-    var modelName = 'gemini-3.5-flash-lite';
-    var payRate = 0.82;
-    var market = 'REAL';
-    var strat = 'TREND_MA';
-    var startBal = 1000;
-    var curBal = 1000;
-    var step = 1;
-    var lossSum = 0;
-    var locked = false;
-    var lockKind = '';
-    var imgB64 = null;
-    var imgMime = 'image/jpeg';
-    var lastStake = 10;
-    var lastStep = 1;
+  <div style="margin-top:14px">
+    <label>Стартовый баланс (₽ или $)</label>
+    <input id="balance" type="number" min="1" value="10000">
+  </div>
 
-    function byId(id) { return document.getElementById(id); }
-    function setDbg(t) { if (byId('dbgBox')) byId('dbgBox').textContent = t; }
-    function showErr(t) {
-      if (byId('errBox')) { byId('errBox').textContent = t; byId('errBox').style.display = 'block'; }
-      setDbg('ERR: ' + t);
-    }
+  <div style="margin-top:14px">
+    <label>Выбери скриншот графика</label>
+    <input id="imageInput" type="file" accept="image/*">
+    <img id="preview" alt="Предпросмотр графика">
+  </div>
 
-    function calcStake(n) {
-      var base = Math.max(1, Math.round(startBal * 0.01 * 100) / 100);
-      if (n <= 1) return base;
-      var need = (lossSum + base * 0.35) / payRate;
-      var val = Math.max(base * 1.8, need);
-      if (val > curBal * 0.25) val = curBal * 0.25;
-      return Math.max(1, Math.round(val * 100) / 100);
-    }
+  <button class="primary" id="analyzeBtn" style="margin-top:16px" onclick="analyze()">АНАЛИЗИРОВАТЬ ГРАФИК</button>
+  <div class="status" id="status">Ожидание скриншота</div>
+</div>
 
-    function updateView() {
-      var st = calcStake(step);
-      var pct = startBal > 0 ? ((curBal - startBal) / startBal) * 100 : 0;
-      var goal = Math.round(startBal * 1.15 * 100) / 100;
+<div class="card">
+  <div class="section-title">РЕЗУЛЬТАТ АНАЛИЗА</div>
+  <div class="result">
+    <div class="note">РЕШЕНИЕ ИИ</div>
+    <div class="signal skip" id="signal">ОЖИДАНИЕ</div>
+    <div id="confidence" class="note">Уверенность: —</div>
+    <div class="details" id="details">Загрузи скриншот графика и запусти анализ.</div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button class="green" onclick="recordResult('WIN')">WIN</button>
+    <button class="red" onclick="recordResult('LOSS')">LOSS</button>
+  </div>
+</div>
 
-      if (byId('stakeOut')) byId('stakeOut').textContent = locked ? 'СТОП' : String(st);
-      if (byId('stepOut')) byId('stepOut').textContent = step + ' / 3';
-      if (byId('profitOut')) byId('profitOut').textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
-      if (byId('goalInfo')) byId('goalInfo').textContent = 'Цель +15%: ' + goal + ' (сейчас ' + curBal + ')';
+<div class="card">
+  <div class="section-title">СТАТИСТИКА СЕССИИ</div>
+  <div class="row">
+    <div class="metric"><b id="trades">0 / 2</b><small>СДЕЛКИ</small></div>
+    <div class="metric"><b id="wins">0</b><small>WIN</small></div>
+    <div class="metric"><b id="losses">0</b><small>LOSS</small></div>
+  </div>
+  <button class="secondary" style="width:100%;margin-top:12px" onclick="resetSession()">СБРОСИТЬ СЕССИЮ</button>
+</div>
 
-      if (byId('statusSub')) {
-        if (locked) byId('statusSub').textContent = lockKind === 'GOAL' ? 'ЦЕЛЬ +15% • СТОП' : '3 КОЛЕНА • СТОП';
-        else byId('statusSub').textContent = 'КОЛЕНО ' + step + '/3 • ' + strat;
-      }
+<div class="card">
+  <div class="section-title">ИСТОРИЯ</div>
+  <div id="history"><div class="note">История пока пуста.</div></div>
+</div>
 
-      if (byId('stopBanner')) {
-        byId('stopBanner').style.display = locked ? 'block' : 'none';
-        if (locked && byId('stopText')) {
-          byId('stopText').textContent = lockKind === 'GOAL'
-            ? 'Цель +15% достигнута! Прогнозы остановлены до следующего дня.'
-            : '3 колена закрыты минусом! Серия завершена, прогнозов больше нет.';
-        }
-      }
+<div class="card">
+  <div class="section-title">НАСТРОЙКИ API</div>
+  <label>Google Gemini API Key</label>
+  <input id="apiKey" type="password" placeholder="Вставь API-ключ Gemini">
+  <div class="note" style="margin:10px 0">
+    Используется только модель gemini-3.5-flash-lite. Ключ хранится в памяти страницы и не сохраняется в браузере.
+  </div>
+  <button class="secondary" style="width:100%" onclick="toggleKey()">Показать / скрыть ключ</button>
+  <div class="note" style="margin-top:12px">
+    Модель: <b>gemini-3.5-flash-lite</b><br>
+    API: Google Gemini generateContent
+  </div>
+</div>
 
-      if (byId('runBtn')) {
-        if (locked) { byId('runBtn').disabled = true; byId('runBtn').textContent = 'СЕССИЯ ОСТАНОВЛЕНА'; }
-        else if (imgB64) { byId('runBtn').disabled = false; byId('runBtn').textContent = 'АНАЛИЗ (КОЛЕНО ' + step + '/3)'; }
-        else { byId('runBtn').disabled = true; byId('runBtn').textContent = 'ЗАГРУЗИТЕ СКРИНШОТ'; }
-      }
-    }
+<div class="footer">PO SNIPER 2.1 • AI ANALYSIS • NOT FINANCIAL ADVICE</div>
+</div>
 
-    function logMsg(t) {
-      if (!byId('logBox')) return;
-      if (byId('logBox').textContent === 'Пока пусто') byId('logBox').textContent = '';
-      var div = document.createElement('div');
-      div.textContent = t;
-      div.style.marginTop = '4px';
-      byId('logBox').insertBefore(div, byId('logBox').firstChild);
-    }
+<script>
+"use strict";
 
-    if (byId('openSetBtn')) byId('openSetBtn').onclick = function () {
-      if (byId('keyInp')) byId('keyInp').value = apiKey;
-      if (byId('modelSel')) byId('modelSel').value = modelName;
-      if (byId('payInp')) byId('payInp').value = String(payRate);
-      if (byId('setModal')) byId('setModal').className = 'modal open';
-      setDbg('MODAL OPEN');
-    };
+const MODEL = "gemini-3.5-flash-lite";
+const API_URL =
+  `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
-    if (byId('closeSetBtn')) byId('closeSetBtn').onclick = function () {
-      if (byId('setModal')) byId('setModal').className = 'modal';
-    };
+let mode = "REAL";
+let selectedImage = null;
+let lastSignal = null;
+let trades = 0;
+let wins = 0;
+let losses = 0;
+let history = [];
 
-    if (byId('saveSetBtn')) byId('saveSetBtn').onclick = function () {
-      if (byId('keyInp')) apiKey = (byId('keyInp').value || '').trim();
-      if (byId('modelSel')) {
-        var m = byId('modelSel').value || 'gemini-3.5-flash-lite';
-        modelName = m.indexOf('2.5') !== -1 ? 'gemini-3.5-flash-lite' : m;
-      }
-      if (byId('payInp')) {
-        var p = parseFloat(byId('payInp').value);
-        if (isFinite(p) && p > 0.3 && p < 1) payRate = p;
-      }
-      if (byId('setModal')) byId('setModal').className = 'modal';
-      updateView();
-      setDbg('SAVED • ' + modelName);
-    };
+const $ = id => document.getElementById(id);
 
-    if (byId('realBtn')) byId('realBtn').onclick = function () {
-      market = 'REAL';
-      byId('realBtn').className = 'btn btn-green';
-      if (byId('otcBtn')) byId('otcBtn').className = 'btn';
-      setDbg('MARKET: REAL');
-    };
+function setMode(value){
+  mode = value;
+  $("realBtn").classList.toggle("active",value==="REAL");
+  $("otcBtn").classList.toggle("active",value==="OTC");
+}
 
-    if (byId('otcBtn')) byId('otcBtn').onclick = function () {
-      market = 'OTC';
-      byId('otcBtn').className = 'btn btn-green';
-      if (byId('realBtn')) byId('realBtn').className = 'btn';
-      setDbg('MARKET: OTC');
-    };
+function toggleKey(){
+  const field = $("apiKey");
+  field.type = field.type === "password" ? "text" : "password";
+}
 
-    if (byId('setBalBtn')) byId('setBalBtn').onclick = function () {
-      var v = parseFloat(byId('balInput') ? byId('balInput').value : '');
-      if (!isFinite(v) || v <= 0) { showErr('Введите баланс больше 0'); return; }
-      if (byId('errBox')) byId('errBox').style.display = 'none';
-      startBal = v; curBal = v; step = 1; lossSum = 0; locked = false; lockKind = '';
-      updateView();
-      setDbg('BAL: ' + v);
-    };
+$("imageInput").addEventListener("change", async e=>{
+  const file = e.target.files[0];
+  if(!file) return;
 
-    var allStrat = document.querySelectorAll('.strat-btn');
-    for (var i = 0; i < allStrat.length; i++) {
-      allStrat[i].onclick = function () {
-        strat = this.getAttribute('data-s');
-        for (var j = 0; j < allStrat.length; j++) {
-          var w = allStrat[j].getAttribute('data-s') === 'QUIET_SCALP' ? 'width:100%;margin-top:8px;' : '';
-          allStrat[j].className = (allStrat[j] === this) ? 'btn strat-btn btn-active' : 'btn strat-btn';
-          allStrat[j].style.cssText = w;
-        }
-        updateView();
-        setDbg('STRAT: ' + strat);
-      };
-    }
-
-    if (byId('fileInp')) byId('fileInp').onchange = function (e) {
-      var f = e && e.target && e.target.files ? e.target.files[0] : null;
-      if (!f) return;
-      var r = new FileReader();
-      r.onload = function (ev) {
-        var u = ev.target.result;
-        imgMime = f.type || 'image/jpeg';
-        imgB64 = u.split(',')[1];
-        if (byId('prevImg')) { byId('prevImg').src = u; byId('prevImg').style.display = 'block'; }
-        if (byId('upText')) byId('upText').textContent = 'СКРИН ВЫБРАН';
-        updateView();
-        setDbg('IMG READY');
-      };
-      r.readAsDataURL(f);
-    };
-if (byId('runBtn')) byId('runBtn').onclick = async function () {
-  if (locked || !imgB64) return;
-
-  if (!apiKey) {
-    byId('setModal').className = 'modal open';
+  if(!file.type.startsWith("image/")){
+    setStatus("Выбранный файл не является изображением");
     return;
   }
 
-  byId('errBox').style.display = 'none';
+  try{
+    selectedImage = await compressImage(file);
+    $("preview").src = selectedImage;
+    $("preview").style.display = "block";
+    setStatus("Скриншот загружен");
+  }catch(error){
+    setStatus("Ошибка загрузки изображения");
+  }
+});
 
-  lastStep = step;
-  lastStake = calcStake(step);
+function compressImage(file){
+  return new Promise((resolve,reject)=>{
+    const img = new Image();
+    const reader = new FileReader();
 
-  var btn = byId('runBtn');
-  btn.disabled = true;
-  btn.textContent = 'АНАЛИЗ ГРАФИКА...';
+    reader.onload = ()=>{
+      img.onload = ()=>{
+        const maxSize = 1600;
+        const scale = Math.min(1,maxSize/Math.max(img.width,img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width*scale);
+        canvas.height = Math.round(img.height*scale);
 
-  var controller = new AbortController();
-  var timeout = setTimeout(function () {
-    controller.abort();
-  }, 20000);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
 
-  setDbg('ANALYZING...');
+        resolve(canvas.toDataURL("image/jpeg",0.82).split(",")[1]);
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
 
-  var prompt = `
-Ты аналитик технического анализа графиков Pocket Option.
-
-Рынок: ${market}
-Стратегия: ${strat}
-
-Изучи изображение графика.
-
-Проверь:
-1. Направление основного тренда.
-2. Локальную структуру цены.
-3. Поддержку и сопротивление.
-4. Импульс и силу движения.
-5. Возможный пробой или ложный пробой.
-6. Наличие флэта.
-7. Не произошло ли уже основное движение.
-
-ВАЖНО:
-- Не придумывай валютную пару, если она не видна.
-- Не угадывай отсутствующие индикаторы.
-- Не выдавай сигнал при недостатке информации.
-- Не входи после уже прошедшего импульса.
-- При сомнениях выбирай ПРОПУСК.
-- Не называй субъективную оценку реальной вероятностью выигрыша.
-
-Ответ строго JSON:
-{
- "pair":"НЕИЗВЕСТНО",
- "direction":"ВВЕРХ",
- "timeframe":"5 мин",
- "expiry":"5 мин",
- "reason":"Краткое объяснение",
- "quality":0,
- "timing":"СВОЕВРЕМЕННО"
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
-direction: ВВЕРХ, ВНИЗ или ПРОПУСК.
-timeframe и expiry: 1 мин, 5 мин или 10 мин.
-quality: оценка качества сетапа от 0 до 100.
-timing: СВОЕВРЕМЕННО или ПОЗДНО.
+function setStatus(message){
+  $("status").textContent = message;
+}
+
+function renderResult(data){
+  const signal = String(data.signal || "ПРОПУСК").toUpperCase();
+  const normalized =
+    signal.includes("CALL") || signal.includes("ВВЕРХ") ? "CALL" :
+    signal.includes("PUT") || signal.includes("ВНИЗ") ? "PUT" : "ПРОПУСК";
+
+  $("signal").textContent = normalized;
+  $("signal").className = "signal " +
+    (normalized==="CALL" ? "call" : normalized==="PUT" ? "put" : "skip");
+
+  $("confidence").textContent =
+    "Уверенность: " + (Number(data.confidence)||0) + "%";
+
+  $("details").innerHTML = `
+    <b>Направление:</b> ${escapeHTML(normalized)}<br>
+    <b>Причина:</b> ${escapeHTML(data.reason || "Нет пояснения")}<br>
+    <b>Тренд:</b> ${escapeHTML(data.trend || "Не определён")}<br>
+    <b>Уровни:</b> ${escapeHTML(data.levels || "Не определены")}<br>
+    <b>Подтверждение:</b> ${escapeHTML(data.confirmation || "Нет")}<br>
+    <b>Риск:</b> ${escapeHTML(data.risk || "Не определён")}<br>
+    <b>Вход:</b> ${escapeHTML(data.entry || "Не рекомендован")}
+  `;
+
+  lastSignal = normalized;
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#039;"
+  })[char]);
+}
+
+async function analyze(){
+  const apiKey = $("apiKey").value.trim();
+
+  if(!apiKey){
+    setStatus("Сначала введи Gemini API Key");
+    return;
+  }
+
+  if(!selectedImage){
+    setStatus("Сначала загрузи скриншот");
+    return;
+  }
+
+  if(trades>=2){
+    setStatus("Лимит двух сделок за сессию исчерпан");
+    return;
+  }
+
+  const timeframe = $("timeframe").value;
+  const expiry = $("expiry").value;
+  const balance = Number($("balance").value);
+
+  if(!balance || balance<=0){
+    setStatus("Укажи корректный баланс");
+    return;
+  }
+
+  $("analyzeBtn").disabled = true;
+  $("signal").textContent = "АНАЛИЗ...";
+  $("signal").className = "signal skip";
+  $("details").textContent = "ИИ изучает график и проверяет условия входа.";
+  setStatus("Отправка изображения в Gemini...");
+
+  const prompt = `
+Ты профессиональный аналитический помощник по техническому анализу бинарных опционов.
+Твоя задача — анализировать изображение графика Pocket Option.
+
+ПАРАМЕТРЫ:
+Режим: ${mode}
+Таймфрейм изображения: ${timeframe}
+Предпочитаемая экспирация: ${expiry}
+Баланс пользователя: ${balance}
+
+ПРОВЕРЬ:
+1. Общее направление тренда.
+2. Структуру цены: максимумы и минимумы.
+3. Уровни поддержки и сопротивления.
+4. Отбой или пробой уровня.
+5. Свечные модели и силу свечей.
+6. Ложные пробои и рыночный шум.
+7. RSI, MACD, Bollinger Bands, если они видны.
+8. Дивергенцию, если её можно достоверно определить.
+9. Соответствие направления выбранной экспирации.
+
+ПРАВИЛА:
+- Не выдумывай индикаторы, уровни и значения.
+- Не делай выводы по невидимым данным.
+- Не входи в сделку посреди хаотичного движения.
+- Не выдавай сигнал при боковике без чётких границ.
+- Не выдавай сигнал при противоречивых признаках.
+- Не используй уверенность как гарантию результата.
+- Если сетап некачественный, выбирай ПРОПУСК.
+- CALL означает движение вверх.
+- PUT означает движение вниз.
+- Не обещай прибыль.
+- Если изображение не позволяет определить ситуацию, выбирай ПРОПУСК.
+- Сигнал должен быть актуален только для момента анализа.
+- Если вход уже опоздал, обязательно выбирай ПРОПУСК.
+
+ОТВЕТЬ СТРОГО В JSON:
+{
+ "signal":"CALL или PUT или ПРОПУСК",
+ "confidence":0,
+ "reason":"Краткое объяснение",
+ "trend":"Направление тренда",
+ "levels":"Уровни поддержки и сопротивления",
+ "confirmation":"Подтверждающие признаки",
+ "risk":"Основные риски",
+ "entry":"Условие входа или причина пропуска"
+}
+
+Уверенность от 0 до 100. Не завышай её.
 `;
 
-  try {
-    var response = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/' +
-      encodeURIComponent(modelName) + ':generateContent',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              {
-                inline_data: {
-                  mime_type: imgMime,
-                  data: imgB64
-                }
+  try{
+    const response = await fetch(API_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "x-goog-api-key":apiKey
+      },
+      body:JSON.stringify({
+        contents:[{
+          parts:[
+            {text:prompt},
+            {
+              inline_data:{
+                mime_type:"image/jpeg",
+                data:selectedImage
               }
-            ]
-          }],
-          generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: 250,
-            responseMimeType: 'application/json'
-          }
-        })
-      }
-    );
-
-    var data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error?.message || 'Ошибка Gemini API: ' + response.status
-      );
-    }
-
-    var candidate = data.candidates?.[0];
-
-    if (!candidate || !candidate.content?.parts) {
-      throw new Error('Gemini не вернул результат анализа');
-    }
-
-    var raw = candidate.content.parts
-      .filter(function (part) {
-        return typeof part.text === 'string';
+            }
+          ]
+        }],
+        generationConfig:{
+          temperature:0.15,
+          responseMimeType:"application/json"
+        }
       })
-      .map(function (part) {
-        return part.text;
-      })
-      .join('')
-      .trim();
+    });
 
-    var result = JSON.parse(raw);
+    const result = await response.json();
 
-    var directions = ['ВВЕРХ', 'ВНИЗ', 'ПРОПУСК'];
-    var times = ['1 мин', '5 мин', '10 мин'];
-
-    if (!directions.includes(result.direction)) {
-      throw new Error('Некорректное направление сигнала');
+    if(!response.ok){
+      const message = result?.error?.message || "Ошибка Gemini API";
+      throw new Error(message);
     }
 
-    if (!times.includes(result.timeframe) ||
-        !times.includes(result.expiry)) {
-      throw new Error('Некорректный таймфрейм или экспирация');
+    const text = result?.candidates?.[0]?.content?.parts
+      ?.map(part=>part.text || "")
+      .join("");
+
+    if(!text) throw new Error("Gemini не вернул ответ");
+
+    const data = JSON.parse(text);
+    const confidence = Math.max(0,Math.min(100,Number(data.confidence)||0));
+
+    data.confidence = confidence;
+
+    if(!["CALL","PUT","ПРОПУСК"].includes(String(data.signal).toUpperCase())){
+      data.signal = "ПРОПУСК";
     }
 
-    var quality = Number(result.quality);
+    if(confidence < 75) data.signal = "ПРОПУСК";
 
-    if (!Number.isFinite(quality)) quality = 0;
-    quality = Math.max(0, Math.min(100, quality));
+    renderResult(data);
+    setStatus("Анализ завершён");
 
-    if (result.timing === 'ПОЗДНО' || quality < 70) {
-      result.direction = 'ПРОПУСК';
-    }
-
-    if (byId('resCard')) {
-      byId('resCard').style.display = 'block';
-    }
-
-    byId('resPair').textContent =
-      (result.pair || 'НЕИЗВЕСТНО') + ' • ' + market;
-
-    byId('resDir').textContent = result.direction;
-    byId('resStake').textContent =
-      result.direction === 'ПРОПУСК'
-        ? 'НЕТ СТАВКИ'
-        : lastStake + ' (к.' + lastStep + '/3)';
-
-    byId('resTf').textContent = result.timeframe;
-    byId('resExp').textContent = result.expiry;
-
-    byId('resMeta').textContent =
-      result.reason +
-      ' | Качество: ' + quality + '/100' +
-      ' | ' + result.timing;
-
-    var canTrade = result.direction !== 'ПРОПУСК';
-
-    byId('winBtn').disabled = !canTrade;
-    byId('lossBtn').disabled = !canTrade;
-
-    logMsg(
-      (result.pair || 'НЕИЗВЕСТНО') +
-      ' → ' + result.direction +
-      ' | Качество: ' + quality
-    );
-
-    setDbg('OK • ' + modelName);
-
-  } catch (error) {
-    if (error.name === 'AbortError') {
-      showErr('Превышено время ожидания Gemini (20 секунд)');
-    } else {
-      showErr(error.message || String(error));
-    }
-  } finally {
-    clearTimeout(timeout);
-    updateView();
+  }catch(error){
+    $("signal").textContent = "ОШИБКА";
+    $("signal").className = "signal skip";
+    $("details").textContent = error.message;
+    setStatus("Не удалось выполнить анализ");
+  }finally{
+    $("analyzeBtn").disabled = false;
   }
-};
-    
+}
+
+function recordResult(result){
+  if(!lastSignal || lastSignal==="ПРОПУСК"){
+    setStatus("Нет сигнала для записи результата");
+    return;
+  }
+
+  if(trades>=2){
+    setStatus("Лимит сделок исчерпан");
+    return;
+  }
+
+  trades++;
+
+  if(result==="WIN") wins++;
+  else losses++;
+
+  history.unshift({
+    signal:lastSignal,
+    result,
+    time:new Date().toLocaleTimeString("ru-RU")
+  });
+
+  updateStats();
+  renderHistory();
+  lastSignal = null;
+  setStatus("Результат записан");
+}
+
+function updateStats(){
+  $("trades").textContent = `${trades} / 2`;
+  $("wins").textContent = wins;
+  $("losses").textContent = losses;
+}
+
+function renderHistory(){
+  if(!history.length){
+    $("history").innerHTML='<div class="note">История пока пуста.</div>';
+    return;
+  }
+
+  $("history").innerHTML = history.map(item=>`
+    <div class="history-item">
+      <span>${escapeHTML(item.time)} · ${escapeHTML(item.signal)}</span>
+      <b style="color:${item.result==="WIN"?"var(--green)":"var(--red)"}">
+        ${escapeHTML(item.result)}
+      </b>
+    </div>
+  `).join("");
+}
+
+function resetSession(){
+  if(!confirm("Сбросить статистику текущей сессии?")) return;
+
+  trades=0;
+  wins=0;
+  losses=0;
+  history=[];
+  lastSignal=null;
+
+  updateStats();
+  renderHistory();
+
+  $("signal").textContent="ОЖИДАНИЕ";
+  $("signal").className="signal skip";
+  $("confidence").textContent="Уверенность: —";
+  $("details").textContent="Загрузи скриншот графика и запусти анализ.";
+  setStatus("Сессия сброшена");
+}
+
+updateStats();
+</script>
+</body>
+</html>
