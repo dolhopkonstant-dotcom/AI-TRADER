@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PO Sniper" />
+  <title>PO Vision Sniper</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23090d16'/%3E%3Ccircle cx='64' cy='64' r='38' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Ccircle cx='64' cy='64' r='10' fill='%2310b981'/%3E%3Cline x1='64' y1='10' x2='64' y2='34' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='64' y1='94' x2='64' y2='118' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='10' y1='64' x2='34' y2='64' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='94' y1='64' x2='118' y2='64' stroke='%2310b981' stroke-width='6'/%3E%3C/svg%3E" />
+
+  <script>
+    (function setupPWA() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 28;
+        ctx.beginPath();
+        ctx.arc(256, 256, 150, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(256, 256, 36, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = 22;
+        ctx.beginPath();
+        ctx.moveTo(256, 40); ctx.lineTo(256, 125);
+        ctx.moveTo(256, 387); ctx.lineTo(256, 472);
+        ctx.moveTo(40, 256); ctx.lineTo(125, 256);
+        ctx.moveTo(387, 256); ctx.lineTo(472, 256);
+        ctx.stroke();
+
+        const iconPng = canvas.toDataURL('image/png');
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.href = iconPng;
+        document.head.appendChild(appleIcon);
+
+        const manifest = {
+          name: 'PO Vision Sniper',
+          short_name: 'PO Sniper',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          background_color: '#090d16',
+          theme_color: '#090d16',
+          orientation: 'portrait',
+          icons: [{ src: iconPng, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+        };
+
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col max-w-md mx-auto px-4 pb-10">
+
+  <!-- Шапка -->
+  <header class="flex items-center justify-between py-4 border-b border-slate-800">
+    <div class="flex items-center gap-2.5">
+      <span id="statusDot" class="w-3 h-3 rounded-full bg-amber-400"></span>
+      <div>
+        <h1 class="text-base font-black tracking-wider uppercase text-white leading-none">PO SNIPER AI</h1>
+        <p id="statusSub" class="text-[11px] font-mono text-amber-400 mt-1">НЕТ API КЛЮЧА</p>
+      </div>
+    </div>
+    <button onclick="openSettings()" class="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 active:scale-95 transition">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- Выбор рынка -->
+  <div class="mt-3 grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-900 border border-slate-800">
+    <button id="btnReal" onclick="setMarket('REAL')" class="py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-emerald-600 text-white transition">
+      БИРЖА (REAL)
+    </button>
+    <button id="btnOtc" onclick="setMarket('OTC')" class="py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider text-slate-400 transition">
+      ОТС РЫНОК
+    </button>
+  </div>
+
+  <!-- Загрузка скрина -->
+  <div class="mt-3 card rounded-2xl p-3">
+    <label for="fileInput" class="relative flex flex-col items-center justify-center w-full h-48 rounded-xl border-2 border-dashed border-slate-700 bg-slate-950/70 overflow-hidden cursor-pointer active:bg-slate-900 transition">
+      <div id="uploadPlaceholder" class="flex flex-col items-center text-center px-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-emerald-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <p class="text-xs font-extrabold uppercase tracking-wide text-slate-200">Выбрать скриншот TradingView</p>
+        <p class="text-[11px] text-slate-500 mt-1">Нажми сюда для выбора из галереи</p>
+      </div>
+      <img id="previewImg" class="hidden w-full h-full object-contain bg-black" alt="График" />
+      <input id="fileInput" type="file" accept="image/*" class="hidden" onchange="handleFile(event)" />
+    </label>
+
+    <button onclick="pasteFromClipboard()" class="mt-2.5 w-full py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-200 active:scale-98 transition">
+      Вставить из буфера обмена
+    </button>
+  </div>
+
+  <!-- Кнопка анализа -->
+  <button id="analyzeBtn" onclick="analyzeChart()" disabled class="mt-3 w-full py-4 rounded-2xl font-black text-sm uppercase tracking-wider bg-slate-800 text-slate-500 transition">
+    <span id="btnText">ЗАГРУЗИТЕ СКРИНШОТ</span>
+  </button>
+
+  <!-- Блок ошибки с точной диагностикой -->
+  <div id="errorBox" class="hidden mt-3 p-3.5 rounded-xl bg-rose-950/80 border border-rose-500/60 text-xs text-rose-200 font-mono break-words"></div>
+
+  <!-- Результат (строго 4 параметра) -->
+  <div id="resultCard" class="hidden mt-4 rounded-2xl p-4 card border-2 transition-all">
+    <div class="flex items-center justify-between pb-2.5 border-b border-slate-800">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">СИГНАЛ БОТА</span>
+      <span id="resPair" class="text-xs font-mono font-bold text-slate-200 bg-slate-800 px-2 py-0.5 rounded">—</span>
+    </div>
+
+    <div class="mt-3 grid grid-cols-2 gap-2.5">
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+        <div class="text-[10px] font-bold uppercase text-slate-500">1. СИГНАЛ</div>
+        <div id="resSignal" class="mt-1 text-xl font-black">—</div>
+      </div>
+
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+        <div class="text-[10px] font-bold uppercase text-slate-500">2. НАПРАВЛЕНИЕ</div>
+        <div id="resDirection" class="mt-1 text-xl font-black">—</div>
+      </div>
+
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+        <div class="text-[10px] font-bold uppercase text-slate-500">3. ТАЙМФРЕЙМ</div>
+        <div id="resTimeframe" class="mt-1 text-lg font-extrabold text-white">—</div>
+      </div>
+
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+        <div class="text-[10px] font-bold uppercase text-slate-500">4. ЭКСПИРАЦИЯ</div>
+        <div id="resExpiry" class="mt-1 text-lg font-extrabold text-amber-400">—</div>
+      </div>
+    </div>
+
+    <div id="tradeOutcomeBar" class="hidden mt-3 pt-3 border-t border-slate-800 flex items-center justify-between">
+      <span class="text-xs text-slate-400">Итог сделки:</span>
+      <div class="flex gap-2">
+        <button onclick="markOutcome('WIN')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500 text-emerald-400 text-xs font-bold">+ ПЛЮС</button>
+        <button onclick="markOutcome('LOSS')" class="px-3.5 py-1.5 rounded-lg bg-rose-600/20 border border-rose-500 text-rose-400 text-xs font-bold">- МИНУС</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Статистика -->
+  <div class="mt-4 card rounded-2xl p-3.5">
+    <div class="flex items-center justify-between mb-2.5">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Статистика сессии</span>
+      <button onclick="clearHistory()" class="text-[11px] font-bold text-slate-500 hover:text-rose-400">СБРОС</button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 text-center mb-3">
+      <div class="bg-slate-950 p-2 rounded-xl border border-slate-800">
+        <div class="text-[10px] text-slate-500 font-bold">ПРОВЕРОК</div>
+        <div id="statChecks" class="text-base font-black text-white mt-0.5">0</div>
+      </div>
+      <div class="bg-slate-950 p-2 rounded-xl border border-slate-800">
+        <div class="text-[10px] text-slate-500 font-bold">ВХОДОВ</div>
+        <div id="statEntries" class="text-base font-black text-sky-400 mt-0.5">0</div>
+      </div>
+      <div class="bg-slate-950 p-2 rounded-xl border border-slate-800">
+        <div class="text-[10px] text-slate-500 font-bold">ВИНРЕЙТ</div>
+        <div id="statWinrate" class="text-base font-black text-emerald-400 mt-0.5">0%</div>
+      </div>
+    </div>
+
+    <div id="historyList" class="space-y-2 text-xs">
+      <div class="text-center py-2 text-slate-600">Журнал сигналов пуст</div>
+    </div>
+  </div>
+
+  <!-- Настройки -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="text-sm font-black uppercase text-white">Настройки API</h2>
+        <button onclick="closeSettings()" class="text-slate-400 text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Gemini API Key</label>
+          <input id="apiKeyInput" type="text" placeholder="AIzaSy..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Модель</label>
+          <select id="modelSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Рекомендуемая)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Глубокий анализ)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+            <span>Фильтр качества (минимум)</span>
+            <span id="rangeVal" class="text-emerald-400">78%</span>
+          </div>
+          <input id="thresholdRange" type="range" min="65" max="90" value="78" oninput="document.getElementById('rangeVal').innerText = this.value + '%'" class="w-full accent-emerald-500" />
+        </div>
+      </div>
+
+      <button onclick="saveSettings()" class="mt-5 w-full py-3.5 rounded-xl bg-emerald-600 font-black text-xs uppercase tracking-wider text-white">Сохранить</button>
+    </div>
+  </div>
+
+  <script>
+    let marketType = 'REAL';
+    let currentImageBase64 = null;
+    let currentMimeType = 'image/jpeg';
+    let history = JSON.parse(localStorage.getItem('po_sniper_v2_history') || '[]');
+    let lastEntryId = null;
+
+    document.getElementById('apiKeyInput').value = localStorage.getItem('po_gemini_key') || '';
+    document.getElementById('modelSelect').value = localStorage.getItem('po_gemini_model') || 'gemini-2.5-flash';
+    const savedThr = localStorage.getItem('po_gemini_threshold') || '78';
+    document.getElementById('thresholdRange').value = savedThr;
+    document.getElementById('rangeVal').innerText = savedThr + '%';
+
+    updateStatus();
+    renderHistory();
+
+    function updateStatus() {
+      const key = (localStorage.getItem('po_gemini_key') || '').trim();
+      const dot = document.getElementById('statusDot');
+      const sub = document.getElementById('statusSub');
+      if (key.startsWith('AIza') && key.length > 20) {
+        dot.className = 'w-3 h-3 rounded-full bg-emerald-400';
+        sub.innerText = 'GEMINI VISION READY';
+        sub.className = 'text-[11px] font-mono text-emerald-400 mt-1';
+      } else {
+        dot.className = 'w-3 h-3 rounded-full bg-amber-400';
+        sub.innerText = 'ВСТАВЬТЕ КЛЮЧ В НАСТРОЙКАХ';
+        sub.className = 'text-[11px] font-mono text-amber-400 mt-1';
+      }
+    }
+
+    function setMarket(type) {
+      marketType = type;
+      document.getElementById('btnReal').className = type === 'REAL'
+        ? 'py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-emerald-600 text-white transition'
+        : 'py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider text-slate-400 transition';
+      document.getElementById('btnOtc').className = type === 'OTC'
+        ? 'py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-indigo-600 text-white transition'
+        : 'py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider text-slate-400 transition';
+    }
+
+    function loadImageFromDataUrl(dataUrl, mime) {
+      currentMimeType = mime || 'image/jpeg';
+      currentImageBase64 = dataUrl.split(',')[1];
+      document.getElementById('previewImg').src = dataUrl;
+      document.getElementById('previewImg').classList.remove('hidden');
+      document.getElementById('uploadPlaceholder').classList.add('hidden');
+      document.getElementById('errorBox').classList.add('hidden');
+
+      const btn = document.getElementById('analyzeBtn');
+      btn.disabled = false;
+      btn.className = 'mt-3 w-full py-4 rounded-2xl font-black text-sm uppercase tracking-wider bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20 active:scale-98 transition';
+      document.getElementById('btnText').innerText = 'АНАЛИЗИРОВАТЬ СКРИН';
+    }
+
+    function handleFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => loadImageFromDataUrl(e.target.result, file.type);
+      reader.readAsDataURL(file);
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imgType = item.types.find(t => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            const reader = new FileReader();
+            reader.onload = e => loadImageFromDataUrl(e.target.result, imgType);
+            reader.readAsDataURL(blob);
+            return;
+          }
+        }
+        showError('В буфере обмена нет картинки. Сначала сделай скриншот.');
+      } catch (err) {
+        showError('Браузер запретил доступ к буферу. Выбери скрин через верхнее окно из галереи.');
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.innerText = msg;
+      box.classList.remove('hidden');
+    }
+
+    async function analyzeChart() {
+      if (!currentImageBase64) return;
+      const apiKey = (localStorage.getItem('po_gemini_key') || '').trim();
+      if (!apiKey) {
+        openSettings();
+        return;
+      }
+
+      const btn = document.getElementById('analyzeBtn');
+      const btnText = document.getElementById('btnText');
+      btn.disabled = true;
+      btnText.innerText = 'АНАЛИЗ ГРАФИКА...';
+      document.getElementById('errorBox').classList.add('hidden');
+
+      const model = localStorage.getItem('po_gemini_model') || 'gemini-2.5-flash';
+      const threshold = parseInt(localStorage.getItem('po_gemini_threshold') || '78', 10);
+
+      const prompt = `Ты — строгий торговый алгоритм анализа графиков TradingView для Pocket Option.
+Работай только на высокое качество. Отсеивай боковик (флэт), пилу, импульсные шпильки и слабые точки.
+Режим рынка: ${marketType === 'OTC' ? 'POCKET OPTION OTC (акцент на горизонтальные уровни, ложные пробои и отскоки от границ)' : 'БИРЖА FX (акцент на структуру тренда, уровни, свечные паттерны и осциллятор)'}.
+
+Определи с картинки:
+1. Актив (валютную пару) и таймфрейм свечей (M1, M5 и т.д.).
+2. Оцени вероятность отработки сделки от 0 до 100.
+3. Если вероятность ниже ${threshold}% или рынок в неопределённости — ставь signal: "ПРОПУСК".
+4. Если signal: "ВХОД", укажи direction ("ВВЕРХ" или "ВНИЗ") и expiry (время экспирации: для M1 обычно "2 мин" или "3 мин", для M5 — "10 мин" или "15 мин").
+
+Ответь СТРОГО валидным JSON без markdown:
+{"pair":"EUR/USD","signal":"ВХОД","direction":"ВВЕРХ","timeframe":"M5","expiry":"10 мин","confidence":84}`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: currentMimeType, data: currentImageBase64 } }
+              ]
+            }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          const apiMsg = data?.error?.message || `HTTP ${response.status}`;
+          if (apiMsg.toLowerCase().includes('location') || response.status === 403) {
+            throw new Error(`Региональный блок Google API (${response.status}): включи VPN/прокси, через который открывал AI Studio.`);
+          }
+          throw new Error(`Ошибка Google API (${response.status}): ${apiMsg}`);
+        }
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Пустой ответ от модели.');
+
+        const cleanJson = rawText.replace(/```json|```/g, '').trim();
+        const result = JSON.parse(cleanJson);
+
+        if (result.confidence < threshold || result.signal !== 'ВХОД') {
+          result.signal = 'ПРОПУСК';
+          result.direction = '—';
+          result.expiry = '—';
+        }
+
+        renderResult(result);
+      } catch (err) {
+        if (err.message.includes('Failed to fetch')) {
+          showError('Нет связи с сервером Google (Failed to fetch). Проверь интернет или включи VPN.');
+        } else {
+          showError(err.message);
+        }
+      } finally {
+        btn.disabled = false;
+        btnText.innerText = 'АНАЛИЗИРОВАТЬ СКРИН';
+      }
+    }
+
+    function renderResult(res) {
+      const card = document.getElementById('resultCard');
+      const sigEl = document.getElementById('resSignal');
+      const dirEl = document.getElementById('resDirection');
+      const tfEl = document.getElementById('resTimeframe');
+      const expEl = document.getElementById('resExpiry');
+      const pairEl = document.getElementById('resPair');
+      const outcomeBar = document.getElementById('tradeOutcomeBar');
+
+      card.classList.remove('hidden', 'border-emerald-500', 'border-rose-500', 'border-slate-700');
+      pairEl.innerText = `${res.pair || 'АКТИВ'} • ${marketType}`;
+      tfEl.innerText = res.timeframe || '—';
+      expEl.innerText = res.expiry || '—';
+
+      if (res.signal === 'ВХОД') {
+        sigEl.innerText = 'ВХОД';
+        sigEl.className = 'mt-1 text-xl font-black text-emerald-400';
+        outcomeBar.classList.remove('hidden');
+
+        if (res.direction === 'ВВЕРХ') {
+          dirEl.innerText = '▲ ВВЕРХ';
+          dirEl.className = 'mt-1 text-xl font-black text-emerald-400';
+          card.classList.add('border-emerald-500');
+        } else {
+          dirEl.innerText = '▼ ВНИЗ';
+          dirEl.className = 'mt-1 text-xl font-black text-rose-400';
+          card.classList.add('border-rose-500');
+        }
+      } else {
+        sigEl.innerText = 'ПРОПУСК';
+        sigEl.className = 'mt-1 text-xl font-black text-slate-400';
+        dirEl.innerText = '—';
+        dirEl.className = 'mt-1 text-xl font-black text-slate-600';
+        card.classList.add('border-slate-700');
+        outcomeBar.classList.add('hidden');
+      }
+
+      const entry = {
+        id: Date.now(),
+        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+        pair: res.pair || 'АКТИВ',
+        signal: res.signal,
+        direction: res.direction,
+        timeframe: res.timeframe || '—',
+        expiry: res.expiry || '—',
+        outcome: res.signal === 'ПРОПУСК' ? 'SKIP' : 'PENDING'
+      };
+      lastEntryId = entry.id;
+      history.unshift(entry);
+      if (history.length > 40) history.pop();
+      localStorage.setItem('po_sniper_v2_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    function markOutcome(status) {
+      const item = history.find(h => h.id === lastEntryId);
+      if (item) {
+        item.outcome = status;
+        localStorage.setItem('po_sniper_v2_history', JSON.stringify(history));
+        renderHistory();
+        document.getElementById('tradeOutcomeBar').classList.add('hidden');
+      }
+    }
+
+    function clearHistory() {
+      history = [];
+      localStorage.removeItem('po_sniper_v2_history');
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const checks = history.length;
+      const entries = history.filter(h => h.signal === 'ВХОД').length;
+      const wins = history.filter(h => h.outcome === 'WIN').length;
+      const losses = history.filter(h => h.outcome === 'LOSS').length;
+      const closed = wins + losses;
+      const wr = closed > 0 ? Math.round((wins / closed) * 100) : 0;
+
+      document.getElementById('statChecks').innerText = checks;
+      document.getElementById('statEntries').innerText = entries;
+      document.getElementById('statWinrate').innerText = wr + '%';
+
+      const list = document.getElementById('historyList');
+      if (history.length === 0) {
+        list.innerHTML = '<div class="text-center py-2 text-slate-600">Журнал сигналов пуст</div>';
+        return;
+      }
+
+      list.innerHTML = history.slice(0, 12).map(h => {
+        let right = '<span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-bold">ПРОПУСК</span>';
+        if (h.signal === 'ВХОД') {
+          const col = h.direction === 'ВВЕРХ' ? 'text-emerald-400' : 'text-rose-400';
+          const tag = h.outcome === 'WIN' ? ' [+]' : h.outcome === 'LOSS' ? ' [-]' : '';
+          right = `<span class="font-bold ${col}">${h.direction} • ${h.expiry}${tag}</span>`;
+        }
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 border border-slate-800">
+            <div>
+              <span class="text-slate-500 font-mono mr-1.5">${h.time}</span>
+              <span class="font-bold text-slate-200">${h.pair}</span>
+              <span class="text-slate-500 ml-1">${h.timeframe}</span>
+            </div>
+            <div>${right}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function saveSettings() {
+      localStorage.setItem('po_gemini_key', document.getElementById('apiKeyInput').value.trim());
+      localStorage.setItem('po_gemini_model', document.getElementById('modelSelect').value);
+      localStorage.setItem('po_gemini_threshold', document.getElementById('thresholdRange').value);
+      updateStatus();
+      closeSettings();
+    }
+  </script>
+</body>
+</html>
