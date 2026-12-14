@@ -380,10 +380,37 @@
   </div>
 
   <script>
+    const memStore = {};
+    function safeGet(k, def = '') {
+      try {
+        const v = window.localStorage ? window.localStorage.getItem(k) : null;
+        return v !== null ? v : (k in memStore ? memStore[k] : def);
+      } catch (e) {
+        return k in memStore ? memStore[k] : def;
+      }
+    }
+    function safeSet(k, v) {
+      memStore[k] = String(v);
+      try {
+        if (window.localStorage) window.localStorage.setItem(k, String(v));
+      } catch (e) {}
+    }
+    function safeRemove(k) {
+      delete memStore[k];
+      try {
+        if (window.localStorage) window.localStorage.removeItem(k);
+      } catch (e) {}
+    }
+
     let marketType = 'REAL';
     let currentImageBase64 = null;
     let currentMimeType = 'image/jpeg';
-    let history = JSON.parse(localStorage.getItem('po_sniper_v6_1h_history') || '[]');
+    let history = [];
+    try {
+      history = JSON.parse(safeGet('po_sniper_v6_1h_history', '[]')) || [];
+    } catch (e) {
+      history = [];
+    }
     let lastEntryId = null;
 
     const modalEl = document.getElementById('settingsModal');
@@ -392,9 +419,9 @@
     const thresholdRange = document.getElementById('thresholdRange');
     const rangeVal = document.getElementById('rangeVal');
 
-    const savedKey = localStorage.getItem('po_gemini_key') || '';
-    const savedModel = localStorage.getItem('po_gemini_model') || 'gemini-3.5-flash-lite';
-    const savedThr = localStorage.getItem('po_gemini_threshold') || '75';
+    const savedKey = safeGet('po_gemini_key', '');
+    const savedModel = safeGet('po_gemini_model', 'gemini-3.5-flash-lite');
+    const savedThr = safeGet('po_gemini_threshold', '75');
 
     apiKeyInput.value = savedKey;
     modelSelect.value =
@@ -417,7 +444,7 @@
     }
 
     function openSettings() {
-      apiKeyInput.value = localStorage.getItem('po_gemini_key') || apiKeyInput.value;
+      apiKeyInput.value = safeGet('po_gemini_key', apiKeyInput.value);
       modalEl.classList.add('open');
     }
 
@@ -427,9 +454,9 @@
 
     function saveSettings() {
       const key = apiKeyInput.value.trim();
-      localStorage.setItem('po_gemini_key', key);
-      localStorage.setItem('po_gemini_model', modelSelect.value);
-      localStorage.setItem('po_gemini_threshold', thresholdRange.value);
+      safeSet('po_gemini_key', key);
+      safeSet('po_gemini_model', modelSelect.value);
+      safeSet('po_gemini_threshold', thresholdRange.value);
       updateStatus();
       closeSettings();
     }
@@ -438,5 +465,291 @@
     renderHistory();
 
     function updateStatus() {
-      const key = (localStorage.getItem('po_gemini_key') || '').trim();
-      const dot = d
+      const key = safeGet('po_gemini_key', '').trim();
+      const dot = document.getElementById('statusDot');
+      const sub = document.getElementById('statusSub');
+      if (key.length > 10) {
+        dot.className = 'dot ok';
+        sub.textContent = 'GEMINI VISION READY • M30 → 1Ч';
+        sub.className = 'sub ok';
+      } else {
+        dot.className = 'dot';
+        sub.textContent = 'ВСТАВЬТЕ КЛЮЧ В НАСТРОЙКАХ';
+        sub.className = 'sub';
+      }
+    }
+
+    function setMarket(type) {
+      marketType = type;
+      document.getElementById('btnReal').className = type === 'REAL' ? 'market-btn active-real' : 'market-btn';
+      document.getElementById('btnOtc').className = type === 'OTC' ? 'market-btn active-otc' : 'market-btn';
+    }
+
+    function loadImageFromDataUrl(dataUrl, mime) {
+      currentMimeType = mime || 'image/jpeg';
+      currentImageBase64 = dataUrl.split(',')[1];
+      const img = document.getElementById('previewImg');
+      img.src = dataUrl;
+      img.style.display = 'block';
+      document.getElementById('uploadPlaceholder').style.display = 'none';
+      document.getElementById('errorBox').style.display = 'none';
+
+      const btn = document.getElementById('analyzeBtn');
+      btn.disabled = false;
+      btn.className = 'analyze-btn ready';
+      document.getElementById('btnText').textContent = 'АНАЛИЗИРОВАТЬ M30 (НА 1 ЧАС)';
+    }
+
+    function handleFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => loadImageFromDataUrl(e.target.result, file.type);
+      reader.readAsDataURL(file);
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imgType = item.types.find(t => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            const reader = new FileReader();
+            reader.onload = e => loadImageFromDataUrl(e.target.result, imgType);
+            reader.readAsDataURL(blob);
+            return;
+          }
+        }
+        showError('В буфере обмена нет картинки. Сначала сделай скриншот графика M30.');
+      } catch (err) {
+        showError('Браузер запретил доступ к буферу. Выбери скрин через верхнее окно из галереи.');
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    async function analyzeChart() {
+      if (!currentImageBase64) return;
+      const apiKey = safeGet('po_gemini_key', '').trim();
+      if (!apiKey) {
+        openSettings();
+        return;
+      }
+
+      const btn = document.getElementById('analyzeBtn');
+      const btnText = document.getElementById('btnText');
+      btn.disabled = true;
+      btn.className = 'analyze-btn';
+      btnText.textContent = 'АНАЛИЗ M30 (1 ЧАС)...';
+      document.getElementById('errorBox').style.display = 'none';
+
+      const model = safeGet('po_gemini_model', 'gemini-3.5-flash-lite');
+      const threshold = parseInt(safeGet('po_gemini_threshold', '75'), 10);
+
+      const prompt = `Ты — алгоритм технического анализа скриншотов графика M30 из терминала Pocket Option для прогноза и сделки с экспирацией ровно 1 час (2 свечи M30).
+Пользователь всегда подаёт график M30 и всегда делает прогноз и вход на 1 час.
+
+ЖЁСТКИЕ ПРАВИЛА ФИЛЬТРАЦИИ:
+1. Направление всегда указывай ТОЛЬКО "ВВЕРХ" или "ВНИЗ".
+2. Запрещено рекомендовать вход ПРОТИВ скользящей средней (MA/EMA):
+   - Если цена явно ниже скользящей средней и MA наклонена вниз — приоритет только "ВНИЗ" (вход вверх против MA не рекомендуется).
+   - Если цена явно выше скользящей средней и MA наклонена вверх — приоритет только "ВВЕРХ" (вход вниз против MA не рекомендуется).
+3. Если на графике выраженный ФЛЭТ (узкий боковик, плоская MA, частые перехлёсты свечей через линию) — ставь flat: true и recommended: false, снижая confidence ниже ${threshold}.
+4. Если на скриншоте не видна чёткая скользящая средняя или структура слабая для удержания позиции на 1 час — ставь ma_aligned: false и recommended: false.
+5. Режим рынка: ${marketType === 'OTC' ? 'POCKET OPTION OTC (учитывай уровни, границы канала и ложные пробои, но не рекомендуй при флэте или против явной MA)' : 'БИРЖА REAL (приоритет движения по тренду M30, скользящей средней и уровням на 1 час)'}.
+6. Дай краткое пояснение reason (до 12 слов на русском).
+
+Ответь СТРОГО валидным JSON без markdown:
+{"pair":"EUR/USD","direction":"ВВЕРХ","confidence":80,"timeframe":"M30","expiry":"1 час","flat":false,"ma_aligned":true,"recommended":true,"reason":"Тренд и MA вверх на M30, подходит под 1 час"}`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: currentMimeType, data: currentImageBase64 } }
+              ]
+            }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          const apiMsg = data?.error?.message || `HTTP ${response.status}`;
+          if (response.status === 401) {
+            throw new Error(`Ошибка авторизации (401): ${apiMsg}. Проверь ключ в настройках.`);
+          }
+          if (apiMsg.toLowerCase().includes('location') || response.status === 403) {
+            throw new Error(`Региональный блок Google API (${response.status}): включи VPN/прокси.`);
+          }
+          throw new Error(`Ошибка Google API (${response.status}): ${apiMsg}`);
+        }
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Пустой ответ от модели.');
+
+        const cleanJson = rawText.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleanJson);
+
+        let conf = Math.max(40, Math.min(95, parseInt(parsed.confidence, 10) || 60));
+        const dir = String(parsed.direction || '').toUpperCase().includes('ВНИЗ') ? 'ВНИЗ' : 'ВВЕРХ';
+        const isFlat = Boolean(parsed.flat);
+        const maAligned = parsed.ma_aligned !== false;
+
+        let reason = String(parsed.reason || '').trim();
+        if (isFlat) {
+          conf = Math.min(conf, threshold - 5);
+          reason = reason || 'Флэт на M30 — вход на 1 час не рекомендован';
+        } else if (!maAligned) {
+          conf = Math.min(conf, threshold - 4);
+          reason = reason || 'Нет подтверждения по MA — не рекомендовано';
+        } else if (!reason) {
+          reason = conf >= threshold ? 'Сигнал по тренду M30 на 1 час, флэта нет' : 'Вероятность ниже порога фильтра';
+        }
+
+        conf = Math.max(35, Math.min(95, conf));
+        const rec = !isFlat && maAligned && conf >= threshold;
+
+        renderResult({
+          pair: parsed.pair || 'PO АССЕТ',
+          direction: dir,
+          confidence: conf,
+          recommended: rec,
+          reason
+        });
+      } catch (err) {
+        if (err.message.includes('Failed to fetch')) {
+          showError('Нет связи с сервером Google (Failed to fetch). Проверь интернет или включи VPN.');
+        } else {
+          showError(err.message);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.className = 'analyze-btn ready';
+        btnText.textContent = 'АНАЛИЗИРОВАТЬ M30 (НА 1 ЧАС)';
+      }
+    }
+
+    function renderResult(res) {
+      const card = document.getElementById('resultCard');
+      const dirEl = document.getElementById('resDirection');
+      const confEl = document.getElementById('resConfidence');
+      const recEl = document.getElementById('resRecommended');
+      const pairEl = document.getElementById('resPair');
+      const reasonEl = document.getElementById('resReason');
+      const outcomeBar = document.getElementById('tradeOutcomeBar');
+
+      pairEl.textContent = `${res.pair} • ${marketType}`;
+      confEl.textContent = `${res.confidence}%`;
+      reasonEl.textContent = res.reason;
+
+      if (res.direction === 'ВВЕРХ') {
+        dirEl.textContent = '▲ ВВЕРХ';
+        dirEl.className = 'metric-val val-up';
+        card.className = 'card result-card up';
+      } else {
+        dirEl.textContent = '▼ ВНИЗ';
+        dirEl.className = 'metric-val val-down';
+        card.className = 'card result-card down';
+      }
+
+      if (res.recommended) {
+        recEl.textContent = 'РЕКОМЕНДОВАНО';
+        recEl.className = 'rec-badge rec-yes';
+        confEl.className = 'metric-val val-up';
+        confEl.style.color = '';
+      } else {
+        recEl.textContent = 'НЕ РЕКОМЕНДОВАНО';
+        recEl.className = 'rec-badge rec-no';
+        confEl.className = 'metric-val';
+        confEl.style.color = '#fbbf24';
+      }
+
+      card.style.display = 'block';
+      outcomeBar.style.display = 'flex';
+
+      const entry = {
+        id: Date.now(),
+        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+        pair: res.pair,
+        direction: res.direction,
+        confidence: res.confidence,
+        recommended: res.recommended,
+        outcome: 'PENDING'
+      };
+      lastEntryId = entry.id;
+      history.unshift(entry);
+      if (history.length > 40) history.pop();
+      safeSet('po_sniper_v6_1h_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    function markOutcome(status) {
+      const item = history.find(h => h.id === lastEntryId);
+      if (item) {
+        item.outcome = status;
+        safeSet('po_sniper_v6_1h_history', JSON.stringify(history));
+        renderHistory();
+        document.getElementById('tradeOutcomeBar').style.display = 'none';
+      }
+    }
+
+    function clearHistory() {
+      history = [];
+      safeRemove('po_sniper_v6_1h_history');
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const checks = history.length;
+      const entries = history.filter(h => h.recommended).length;
+      const wins = history.filter(h => h.outcome === 'WIN').length;
+      const losses = history.filter(h => h.outcome === 'LOSS').length;
+      const closed = wins + losses;
+      const wr = closed > 0 ? Math.round((wins / closed) * 100) : 0;
+
+      document.getElementById('statChecks').textContent = checks;
+      document.getElementById('statEntries').textContent = entries;
+      document.getElementById('statWinrate').textContent = wr + '%';
+
+      const list = document.getElementById('historyList');
+      if (history.length === 0) {
+        list.innerHTML = '<div class="history-empty">Журнал сигналов пуст</div>';
+        return;
+      }
+
+      list.innerHTML = history.slice(0, 12).map(h => {
+        const col = h.direction === 'ВВЕРХ' ? '#34d399' : '#fb7185';
+        const mark = h.recommended ? 'РЕК' : 'НЕ РЕК';
+        const tag = h.outcome === 'WIN' ? ' [+]' : h.outcome === 'LOSS' ? ' [-]' : '';
+        return `
+          <div class="history-item">
+            <div>
+              <span style="color:#64748b;font-family:monospace;margin-right:6px;">${h.time}</span>
+              <strong style="color:#e2e8f0;">${h.pair}</strong>
+              <span style="color:#64748b;margin-left:4px;">M30→1ч</span>
+            </div>
+            <div style="font-weight:700;color:${col};">
+              ${h.direction} • ${h.confidence}% • ${mark}${tag}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
