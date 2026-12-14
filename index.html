@@ -200,11 +200,13 @@
       window.onerror = function (m) { err(m); };
 
       var DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-      var savedMdl = g('po_model', DEFAULT_MODEL);
-      if (!savedMdl || savedMdl.indexOf('2.5') !== -1) {
-        savedMdl = DEFAULT_MODEL;
-        s('po_model', DEFAULT_MODEL);
+      function sanitizeModel(val) {
+        if (!val || val.indexOf('2.5') !== -1 || val.indexOf('1.5') !== -1) return DEFAULT_MODEL;
+        return val;
       }
+
+      var activeModel = sanitizeModel(g('po_model_v3', DEFAULT_MODEL));
+      s('po_model_v3', activeModel);
 
       var market = 'REAL';
       var strat = 'TREND_MA';
@@ -310,7 +312,7 @@
       if ($('openSetBtn')) $('openSetBtn').onclick = function () {
         if ($('keyInp')) $('keyInp').value = g('po_key', '');
         if ($('payInp')) $('payInp').value = String(payout());
-        if ($('modelSel')) $('modelSel').value = g('po_model', DEFAULT_MODEL);
+        if ($('modelSel')) $('modelSel').value = sanitizeModel(g('po_model_v3', DEFAULT_MODEL));
         if ($('setModal')) $('setModal').className = 'modal open';
         dbg('CLICK: openSetBtn');
       };
@@ -319,11 +321,14 @@
       };
       if ($('saveSetBtn')) $('saveSetBtn').onclick = function () {
         if ($('keyInp')) s('po_key', ($('keyInp').value || '').trim());
-        if ($('modelSel')) s('po_model', $('modelSel').value || DEFAULT_MODEL);
+        if ($('modelSel')) {
+          activeModel = sanitizeModel($('modelSel').value);
+          s('po_model_v3', activeModel);
+        }
         if ($('payInp')) s('po_pay', $('payInp').value);
         if ($('setModal')) $('setModal').className = 'modal';
         refreshUI();
-        dbg('SAVED SETTINGS');
+        dbg('SAVED • ' + activeModel);
       };
 
       if ($('realBtn')) $('realBtn').onclick = function () {
@@ -391,7 +396,8 @@
         lastStake = stakeFor(step);
         $('runBtn').disabled = true;
         $('runBtn').textContent = 'АНАЛИЗ...';
-        var mdl = g('po_model', DEFAULT_MODEL) || DEFAULT_MODEL;
+        var mdl = sanitizeModel(g('po_model_v3', DEFAULT_MODEL));
+        dbg('CALLING ' + mdl + '...');
         var prompt = 'Анализируй скрин графика для Pocket Option. Рынок: ' + market + ', стратегия: ' + strat + ', колено: ' + step + '/3. ' +
           'Выбери таймфрейм и экспирацию из "1 мин", "5 мин", "10 мин". Направление: "ВВЕРХ", "ВНИЗ" или "ПРОПУСК". ' +
           'Ответь строго JSON: {"pair":"CAD/JPY","direction":"ВВЕРХ","timeframe":"5 мин","expiry":"5 мин","reason":"коротко"}';
@@ -416,19 +422,4 @@
           if ($('resTf')) $('resTf').textContent = p.timeframe || '5 мин';
           if ($('resExp')) $('resExp').textContent = p.expiry || '5 мин';
           if ($('resMeta')) $('resMeta').textContent = p.reason || '';
-          addLog((p.pair || 'ASSET') + ' -> ' + (p.direction || 'ПРОПУСК') + ' (' + (p.timeframe || '5м') + ')');
-          dbg('ANALYZE OK');
-        }).catch(function (e2) {
-          err(e2 && e2.message ? e2.message : String(e2));
-        }).finally(function () {
-          refreshUI();
-        });
-      };
-
-      if ($('modelSel')) $('modelSel').value = savedMdl;
-      refreshUI();
-      dbg('INIT OK • ' + savedMdl);
-    })();
-  </script>
-</body>
-</html>
+      
