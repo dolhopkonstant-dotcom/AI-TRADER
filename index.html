@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
   <meta name="google" content="notranslate" />
-  <title>PO Vision Sniper - 5 Strategies</title>
+  <title>PO Vision Sniper - 5 Strategies & Risk Guard</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23090d16'/%3E%3Ccircle cx='64' cy='64' r='38' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Ccircle cx='64' cy='64' r='10' fill='%2310b981'/%3E%3Cline x1='64' y1='10' x2='64' y2='34' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='64' y1='94' x2='64' y2='118' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='10' y1='64' x2='34' y2='64' stroke='%2310b981' stroke-width='6'/%3E%3Cline x1='94' y1='64' x2='118' y2='64' stroke='%2310b981' stroke-width='6'/%3E%3C/svg%3E" />
 
@@ -30,9 +30,11 @@
     .brand { display: flex; align-items: center; gap: 10px; }
     .dot { width: 12px; height: 12px; border-radius: 999px; background: #fbbf24; flex-shrink: 0; }
     .dot.ok { background: #34d399; }
+    .dot.stop { background: #fb7185; }
     .title { margin: 0; font-size: 16px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; }
     .sub { margin: 4px 0 0; font-size: 11px; font-family: monospace; color: #fbbf24; }
     .sub.ok { color: #34d399; }
+    .sub.stop { color: #fb7185; }
 
     .gear-btn {
       width: 44px; height: 44px; border-radius: 12px;
@@ -61,6 +63,59 @@
       font-size: 11px; font-weight: 800; text-transform: uppercase;
       letter-spacing: 0.06em; color: #94a3b8; margin-bottom: 8px;
     }
+
+    .balance-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+    }
+    .bal-input {
+      width: 100%; padding: 11px 12px; border-radius: 11px;
+      background: #020617; border: 1px solid #334155; color: #fff;
+      font-size: 15px; font-weight: 800; font-family: monospace;
+    }
+    .bal-apply-btn {
+      padding: 11px 14px; border-radius: 11px; border: 1px solid #10b981;
+      background: rgba(16, 185, 129, 0.16); color: #34d399;
+      font-size: 12px; font-weight: 800; text-transform: uppercase; cursor: pointer;
+    }
+    .bal-grid {
+      margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .bal-box {
+      background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 8px 10px;
+    }
+    .bal-lbl { font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase; }
+    .bal-num { margin-top: 3px; font-size: 13px; font-weight: 900; font-family: monospace; color: #f8fafc; }
+
+    .progress-wrap {
+      margin-top: 10px; background: #020617; border: 1px solid #1e293b;
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .progress-top {
+      display: flex; justify-content: space-between; font-size: 11px;
+      font-family: monospace; color: #94a3b8; margin-bottom: 6px;
+    }
+    .progress-bar-bg {
+      width: 100%; height: 7px; border-radius: 999px; background: #1e293b; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%; background: #10b981; transition: width 0.2s ease;
+    }
+
+    .lock-banner {
+      display: none; margin-top: 12px; padding: 14px; border-radius: 14px;
+      background: rgba(127, 29, 29, 0.35); border: 1px solid #f43f5e; color: #fecdd3;
+    }
+    .lock-banner.goal {
+      background: rgba(6, 78, 59, 0.4); border-color: #10b981; color: #a7f3d0;
+    }
+    .lock-title { font-size: 13px; font-weight: 900; text-transform: uppercase; }
+    .lock-desc { font-size: 12px; margin-top: 4px; line-height: 1.4; }
+    .unlock-btn {
+      margin-top: 10px; padding: 8px 12px; border-radius: 9px;
+      background: #1e293b; border: 1px solid #475569; color: #f8fafc;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
     .strategy-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
     }
@@ -78,7 +133,7 @@
 
     .upload-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      width: 100%; height: 185px; border-radius: 12px; border: 2px dashed #334155;
+      width: 100%; height: 175px; border-radius: 12px; border: 2px dashed #334155;
       background: rgba(2, 6, 23, 0.75); overflow: hidden; cursor: pointer; position: relative;
     }
     .upload-placeholder { text-align: center; padding: 0 16px; pointer-events: none; }
@@ -130,6 +185,7 @@
     .val-down { color: #fb7185; }
     .val-skip { color: #fbbf24; }
     .val-tf { color: #38bdf8; }
+    .val-stake { color: #a7f3d0; font-family: monospace; }
 
     .rec-box {
       margin-top: 10px; background: #020617; border: 1px solid #1e293b; border-radius: 12px;
@@ -150,13 +206,13 @@
     }
     .outcome-btns { display: flex; gap: 8px; }
     .btn-win {
-      padding: 6px 12px; border-radius: 8px; background: rgba(5, 150, 105, 0.2);
-      border: 1px solid #10b981; color: #34d399; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 7px 14px; border-radius: 8px; background: rgba(5, 150, 105, 0.2);
+      border: 1px solid #10b981; color: #34d399; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .btn-win.active { background: #059669; color: #fff; }
     .btn-loss {
-      padding: 6px 12px; border-radius: 8px; background: rgba(225, 29, 72, 0.2);
-      border: 1px solid #f43f5e; color: #fb7185; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 7px 14px; border-radius: 8px; background: rgba(225, 29, 72, 0.2);
+      border: 1px solid #f43f5e; color: #fb7185; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .btn-loss.active { background: #e11d48; color: #fff; }
 
@@ -195,7 +251,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%; max-width: 440px; background: #0f172a; border: 1px solid #334155;
-      border-radius: 18px; padding: 20px;
+      border-radius: 18px; padding: 20px; max-height: 90vh; overflow-y: auto;
     }
     .modal-head {
       display: flex; align-items: center; justify-content: space-between;
@@ -239,6 +295,45 @@
     <div class="market-switch">
       <button id="btnReal" type="button" class="market-btn active-real" data-action="market-real">БИРЖА (REAL)</button>
       <button id="btnOtc" type="button" class="market-btn" data-action="market-otc">ОТС РЫНОК</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Баланс, колено (макс. 3) и цель +15% в день</div>
+      <div class="balance-row">
+        <input id="balanceInput" type="number" step="0.01" min="1" class="bal-input" placeholder="Введите баланс (например 1000)" />
+        <button type="button" class="bal-apply-btn" data-action="set-balance">ЗАДАТЬ</button>
+      </div>
+
+      <div class="bal-grid">
+        <div class="bal-box">
+          <div class="bal-lbl">ТЕКУЩ. СТАВКА</div>
+          <div id="curStakeVal" class="bal-num" style="color:#34d399;">—</div>
+        </div>
+        <div class="bal-box">
+          <div class="bal-lbl">КОЛЕНО</div>
+          <div id="stepVal" class="bal-num" style="color:#38bdf8;">1 / 3</div>
+        </div>
+        <div class="bal-box">
+          <div class="bal-lbl">ПРОФИТ ДНЯ</div>
+          <div id="profitVal" class="bal-num">0.0%</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span>Цель дня: +15% (<span id="goalAmountText">—</span>)</span>
+          <span id="goalPercentText">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="goalBarFill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div id="lockBanner" class="lock-banner">
+        <div id="lockTitle" class="lock-title">СЕССИЯ ОСТАНОВЛЕНА</div>
+        <div id="lockDesc" class="lock-desc"></div>
+        <button type="button" class="unlock-btn" data-action="unlock-session">СНЯТЬ СТОП (НА СВОЙ РИСК)</button>
+      </div>
     </div>
 
     <div class="card">
@@ -302,8 +397,8 @@
         </div>
 
         <div class="metric-box">
-          <div class="metric-title">ВЕРОЯТНОСТЬ</div>
-          <div id="resConfidence" class="metric-val">—</div>
+          <div class="metric-title">СУММА СТАВКИ</div>
+          <div id="resStake" class="metric-val val-stake">—</div>
         </div>
       </div>
 
@@ -314,631 +409,4 @@
         </div>
 
         <div class="metric-box">
-          <div class="metric-title">ЭКСПИРАЦИЯ</div>
-          <div id="resExpiry" class="metric-val val-tf">—</div>
-        </div>
-      </div>
-
-      <div class="rec-box">
-        <span class="result-label">СТАТУС ВХОДА</span>
-        <span id="resRecommended" class="rec-badge">—</span>
-      </div>
-
-      <div id="resReason" class="reason-box">—</div>
-
-      <div id="tradeOutcomeBar" class="outcome-bar">
-        <span style="font-size:12px;color:#94a3b8;">Итог прогноза:</span>
-        <div class="outcome-btns">
-          <button id="currentWinBtn" type="button" class="btn-win" data-action="cur-win">+ ПЛЮС</button>
-          <button id="currentLossBtn" type="button" class="btn-loss" data-action="cur-loss">- МИНУС</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="stats-top">
-        <span class="result-label">Статистика и журнал</span>
-        <button type="button" class="reset-btn" data-action="reset-hist">СБРОС</button>
-      </div>
-
-      <div class="grid-3">
-        <div class="stat-box">
-          <div class="metric-title">ПРОВЕРОК</div>
-          <div id="statChecks" class="stat-num">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="metric-title">ВХОДОВ</div>
-          <div id="statEntries" class="stat-num" style="color:#38bdf8;">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="metric-title">ВИНРЕЙТ</div>
-          <div id="statWinrate" class="stat-num" style="color:#34d399;">0%</div>
-        </div>
-      </div>
-
-      <div id="historyList" class="history-list">
-        <div class="history-empty">Журнал сигналов пуст</div>
-      </div>
-    </div>
-
-    <div id="runtimeTag" class="footer-tag">5 STRAT • 1/5/10M • READY</div>
-  </div>
-
-  <div id="settingsModal" class="modal-backdrop" data-action="backdrop-close">
-    <div id="settingsCard" class="modal-card">
-      <div class="modal-head">
-        <h2 style="margin:0;font-size:14px;font-weight:900;text-transform:uppercase;color:#fff;">Настройки API</h2>
-        <button type="button" class="close-btn" data-action="close-settings" aria-label="Закрыть">✕</button>
-      </div>
-
-      <div class="field">
-        <label for="apiKeyInput">Gemini API Key</label>
-        <input id="apiKeyInput" type="text" class="input" placeholder="Вставьте ключ из AI Studio..." autocomplete="off" />
-      </div>
-
-      <div class="field">
-        <label for="modelSelect">Модель</label>
-        <select id="modelSelect" class="select">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (По умолчанию)</option>
-          <option value="gemini-3.5-flash">gemini-3.5-flash (Расширенная)</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <div class="range-row">
-          <span>Порог для «РЕКОМЕНДОВАНО»</span>
-          <span id="rangeVal" style="color:#34d399;">78%</span>
-        </div>
-        <input id="thresholdRange" type="range" min="65" max="90" value="78" class="range" />
-      </div>
-
-      <button type="button" class="save-btn" data-action="save-settings">СОХРАНИТЬ</button>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      const memStore = {};
-      function safeGet(k, def) {
-        try {
-          if (window.localStorage) {
-            const v = window.localStorage.getItem(k);
-            if (v !== null) return v;
-          }
-        } catch (e) {}
-        return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : (def !== undefined ? def : '');
-      }
-      function safeSet(k, v) {
-        memStore[k] = String(v);
-        try {
-          if (window.localStorage) window.localStorage.setItem(k, String(v));
-        } catch (e) {}
-      }
-      function safeRemove(k) {
-        delete memStore[k];
-        try {
-          if (window.localStorage) window.localStorage.removeItem(k);
-        } catch (e) {}
-      }
-
-      function showError(msg) {
-        const box = document.getElementById('errorBox');
-        if (!box) return;
-        box.textContent = msg;
-        box.style.display = 'block';
-      }
-
-      window.addEventListener('error', function (ev) {
-        if (ev && ev.message) {
-          showError('Ошибка скрипта: ' + ev.message);
-        }
-      });
-
-      const STRATEGIES = {
-        TREND_MA: {
-          id: 'TREND_MA',
-          shortName: '1. Тренд по MA',
-          desc: 'Вход строго по наклону скользящей средней на откате без контртренда.',
-          defaultTf: '5 мин',
-          defaultExp: '5 мин'
-        },
-        LEVEL_BOUNCE: {
-          id: 'LEVEL_BOUNCE',
-          shortName: '2. Отбой от уровня',
-          desc: 'Реакция от чёткой поддержки/сопротивления или границы коридора.',
-          defaultTf: '5 мин',
-          defaultExp: '5 мин'
-        },
-        RANGE_BREAK: {
-          id: 'RANGE_BREAK',
-          shortName: '3. Пробой диапазона',
-          desc: 'Выход из узкого боковика с закреплением свечи.',
-          defaultTf: '1 мин',
-          defaultExp: '1 мин'
-        },
-        MOMENTUM_IND: {
-          id: 'MOMENTUM_IND',
-          shortName: '4. Импульс + индик.',
-          desc: 'Направленный импульс, поддержанный положением/разворотом индикаторов.',
-          defaultTf: '1 мин',
-          defaultExp: '5 мин'
-        },
-        QUIET_SCALP: {
-          id: 'QUIET_SCALP',
-          shortName: '5. Тихий отбор',
-          desc: 'Максимально спокойный отбор: при любом шуме, запиле или неясности — ПРОПУСК.',
-          defaultTf: '10 мин',
-          defaultExp: '10 мин'
-        }
-      };
-
-      const ALLOWED_TF = ['1 мин', '5 мин', '10 мин'];
-
-      let marketType = 'REAL';
-      let selectedStrategy = safeGet('po_selected_strategy', 'TREND_MA');
-      if (!STRATEGIES[selectedStrategy]) selectedStrategy = 'TREND_MA';
-
-      let currentImageBase64 = null;
-      let currentMimeType = 'image/jpeg';
-      let history = [];
-      let lastEntryId = null;
-
-      try {
-        const rawHist = JSON.parse(safeGet('po_sniper_5strat_history', '[]'));
-        if (Array.isArray(rawHist)) history = rawHist;
-      } catch (e) {
-        history = [];
-      }
-
-      function hideError() {
-        const box = document.getElementById('errorBox');
-        if (box) box.style.display = 'none';
-      }
-
-      function updateStatus() {
-        const key = safeGet('po_gemini_key', '').trim();
-        const dot = document.getElementById('statusDot');
-        const sub = document.getElementById('statusSub');
-        const st = STRATEGIES[selectedStrategy] || STRATEGIES.TREND_MA;
-        if (!dot || !sub) return;
-        if (key.length > 10) {
-          dot.className = 'dot ok';
-          sub.textContent = 'READY • ' + st.shortName.toUpperCase();
-          sub.className = 'sub ok';
-        } else {
-          dot.className = 'dot';
-          sub.textContent = 'ВСТАВЬТЕ КЛЮЧ В НАСТРОЙКАХ';
-          sub.className = 'sub';
-        }
-      }
-
-      function setMarket(type) {
-        marketType = type;
-        document.getElementById('btnReal').className = type === 'REAL' ? 'market-btn active-real' : 'market-btn';
-        document.getElementById('btnOtc').className = type === 'OTC' ? 'market-btn active-otc' : 'market-btn';
-      }
-
-      function setStrategy(stratId) {
-        if (!STRATEGIES[stratId]) return;
-        selectedStrategy = stratId;
-        safeSet('po_selected_strategy', stratId);
-        document.querySelectorAll('#strategyGrid .strat-btn').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-strat') === stratId);
-        });
-        updateStatus();
-      }
-
-      function openSettings() {
-        const apiKeyInput = document.getElementById('apiKeyInput');
-        const modalEl = document.getElementById('settingsModal');
-        if (apiKeyInput) apiKeyInput.value = safeGet('po_gemini_key', apiKeyInput.value);
-        if (modalEl) modalEl.classList.add('open');
-      }
-
-      function closeSettings() {
-        const modalEl = document.getElementById('settingsModal');
-        if (modalEl) modalEl.classList.remove('open');
-      }
-
-      function saveSettings() {
-        const apiKeyInput = document.getElementById('apiKeyInput');
-        const modelSelect = document.getElementById('modelSelect');
-        const thresholdRange = document.getElementById('thresholdRange');
-        safeSet('po_gemini_key', (apiKeyInput.value || '').trim());
-        safeSet('po_gemini_model', modelSelect.value);
-        safeSet('po_gemini_threshold', thresholdRange.value);
-        updateStatus();
-        closeSettings();
-      }
-
-      function loadImageFromDataUrl(dataUrl, mime) {
-        if (!dataUrl || dataUrl.indexOf(',') === -1) return;
-        currentMimeType = mime || 'image/jpeg';
-        currentImageBase64 = dataUrl.split(',')[1];
-        const img = document.getElementById('previewImg');
-        img.src = dataUrl;
-        img.style.display = 'block';
-        document.getElementById('uploadPlaceholder').style.display = 'none';
-        hideError();
-
-        const btn = document.getElementById('analyzeBtn');
-        btn.disabled = false;
-        btn.className = 'analyze-btn ready';
-        document.getElementById('btnText').textContent = 'АНАЛИЗИРОВАТЬ ГРАФИК';
-      }
-
-      async function pasteFromClipboard() {
-        try {
-          if (!navigator.clipboard || !navigator.clipboard.read) {
-            showError('Буфер обмена недоступен в этом браузере. Нажми на рамку выше, чтобы выбрать скрин из галереи.');
-            return;
-          }
-          const items = await navigator.clipboard.read();
-          for (let i = 0; i < items.length; i++) {
-            const item = items[i];
-            const imgType = item.types.find(function (t) { return t.indexOf('image/') === 0; });
-            if (imgType) {
-              const blob = await item.getType(imgType);
-              const reader = new FileReader();
-              reader.onload = function (ev) { loadImageFromDataUrl(ev.target.result, imgType); };
-              reader.readAsDataURL(blob);
-              return;
-            }
-          }
-          showError('В буфере обмена нет картинки. Сначала сделай скриншот графика.');
-        } catch (err) {
-          showError('Браузер не дал доступ к буферу. Нажми на рамку выше и выбери скрин из галереи.');
-        }
-      }
-
-      function normalizeMinutesLabel(rawVal, fallbackVal) {
-        const s = String(rawVal || '').replace(',', '.');
-        if (s.indexOf('10') !== -1) return '10 мин';
-        if (s.indexOf('5') !== -1) return '5 мин';
-        if (s.indexOf('1') !== -1) return '1 мин';
-        return ALLOWED_TF.indexOf(fallbackVal) !== -1 ? fallbackVal : '5 мин';
-      }
-
-      function normalizeDirection(rawDir) {
-        const up = String(rawDir || '').toUpperCase();
-        if (up.indexOf('ПРОПУСК') !== -1 || up.indexOf('SKIP') !== -1 || up.indexOf('HOLD') !== -1 || up.indexOf('FLAT') !== -1) {
-          return 'ПРОПУСК';
-        }
-        if (up.indexOf('ВНИЗ') !== -1 || up.indexOf('DOWN') !== -1 || up.indexOf('PUT') !== -1 || up.indexOf('SELL') !== -1) {
-          return 'ВНИЗ';
-        }
-        if (up.indexOf('ВВЕРХ') !== -1 || up.indexOf('UP') !== -1 || up.indexOf('CALL') !== -1 || up.indexOf('BUY') !== -1) {
-          return 'ВВЕРХ';
-        }
-        return 'ПРОПУСК';
-      }
-
-      function syncCurrentOutcomeButtons() {
-        const winBtn = document.getElementById('currentWinBtn');
-        const lossBtn = document.getElementById('currentLossBtn');
-        if (!winBtn || !lossBtn) return;
-        winBtn.className = 'btn-win';
-        lossBtn.className = 'btn-loss';
-        if (!lastEntryId) return;
-        const item = history.find(function (h) { return h.id === lastEntryId; });
-        if (!item) return;
-        if (item.outcome === 'WIN') winBtn.className = 'btn-win active';
-        if (item.outcome === 'LOSS') lossBtn.className = 'btn-loss active';
-      }
-
-      function setItemOutcome(id, status) {
-        const item = history.find(function (h) { return h.id === id; });
-        if (!item) return;
-        item.outcome = item.outcome === status ? 'PENDING' : status;
-        safeSet('po_sniper_5strat_history', JSON.stringify(history));
-        syncCurrentOutcomeButtons();
-        renderHistory();
-      }
-
-      function clearHistory() {
-        history = [];
-        lastEntryId = null;
-        safeRemove('po_sniper_5strat_history');
-        syncCurrentOutcomeButtons();
-        renderHistory();
-      }
-
-      function renderHistory() {
-        const checks = history.length;
-        const entries = history.filter(function (h) { return h.direction !== 'ПРОПУСК' && Boolean(h.recommended); }).length;
-        const wins = history.filter(function (h) { return h.outcome === 'WIN'; }).length;
-        const losses = history.filter(function (h) { return h.outcome === 'LOSS'; }).length;
-        const closed = wins + losses;
-        const wr = closed > 0 ? Math.round((wins / closed) * 100) : 0;
-
-        document.getElementById('statChecks').textContent = checks;
-        document.getElementById('statEntries').textContent = entries;
-        document.getElementById('statWinrate').textContent = wr + '%';
-
-        const list = document.getElementById('historyList');
-        if (history.length === 0) {
-          list.innerHTML = '<div class="history-empty">Журнал сигналов пуст</div>';
-          return;
-        }
-
-        list.innerHTML = history.slice(0, 25).map(function (h) {
-          const col = h.direction === 'ВВЕРХ' ? '#34d399' : (h.direction === 'ВНИЗ' ? '#fb7185' : '#fbbf24');
-          const mark = (h.direction !== 'ПРОПУСК' && h.recommended) ? 'РЕК' : 'ПРОПУСК/НЕ РЕК';
-          const statusText = h.outcome === 'WIN'
-            ? '<span style="color:#34d399;font-weight:800;">+ ПЛЮС</span>'
-            : h.outcome === 'LOSS'
-            ? '<span style="color:#fb7185;font-weight:800;">- МИНУС</span>'
-            : '<span style="color:#64748b;">не отмечено</span>';
-          const plusCls = h.outcome === 'WIN' ? 'mark-mini plus-on' : 'mark-mini';
-          const minusCls = h.outcome === 'LOSS' ? 'mark-mini minus-on' : 'mark-mini';
-
-          return (
-            '<div class="history-item">' +
-              '<div class="history-left">' +
-                '<div>' +
-                  '<span style="color:#64748b;font-family:monospace;margin-right:6px;">' + h.time + '</span>' +
-                  '<strong style="color:#e2e8f0;">' + h.pair + '</strong>' +
-                  '<span style="color:#38bdf8;margin-left:5px;">ТФ ' + h.timeframe + ' • Эксп ' + h.expiry + '</span>' +
-                '</div>' +
-                '<div class="history-meta" style="color:' + col + ';font-weight:700;">' +
-                  h.direction + ' • ' + h.confidence + '% • ' + mark + ' • ' + statusText +
-                '</div>' +
-              '</div>' +
-              '<div class="history-actions">' +
-                '<button type="button" class="' + plusCls + '" data-action="hist-out" data-id="' + h.id + '" data-out="WIN">+</button>' +
-                '<button type="button" class="' + minusCls + '" data-action="hist-out" data-id="' + h.id + '" data-out="LOSS">-</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-      }
-
-      function renderResult(res) {
-        const card = document.getElementById('resultCard');
-        const stratBadge = document.getElementById('resStratBadge');
-        const dirEl = document.getElementById('resDirection');
-        const confEl = document.getElementById('resConfidence');
-        const tfEl = document.getElementById('resTimeframe');
-        const expEl = document.getElementById('resExpiry');
-        const recEl = document.getElementById('resRecommended');
-        const pairEl = document.getElementById('resPair');
-        const reasonEl = document.getElementById('resReason');
-        const outcomeBar = document.getElementById('tradeOutcomeBar');
-
-        const st = STRATEGIES[selectedStrategy] || STRATEGIES.TREND_MA;
-        stratBadge.textContent = st.shortName;
-        pairEl.textContent = res.pair + ' • ' + marketType;
-        confEl.textContent = res.confidence + '%';
-        tfEl.textContent = res.timeframe;
-        expEl.textContent = res.expiry;
-        reasonEl.textContent = res.reason;
-
-        if (res.direction === 'ВВЕРХ') {
-          dirEl.textContent = '▲ ВВЕРХ';
-          dirEl.className = 'metric-val val-up';
-          card.className = 'card result-card up';
-        } else if (res.direction === 'ВНИЗ') {
-          dirEl.textContent = '▼ ВНИЗ';
-          dirEl.className = 'metric-val val-down';
-          card.className = 'card result-card down';
-        } else {
-          dirEl.textContent = '⏸ ПРОПУСК';
-          dirEl.className = 'metric-val val-skip';
-          card.className = 'card result-card skip';
-        }
-
-        if (res.direction !== 'ПРОПУСК' && res.recommended) {
-          recEl.textContent = 'РЕКОМЕНДОВАНО';
-          recEl.className = 'rec-badge rec-yes';
-          confEl.className = 'metric-val val-up';
-          confEl.style.color = '';
-        } else {
-          recEl.textContent = res.direction === 'ПРОПУСК' ? 'ПРОПУСК (НЕ ВХОДИТЬ)' : 'НЕ РЕКОМЕНДОВАНО';
-          recEl.className = 'rec-badge rec-no';
-          confEl.className = 'metric-val';
-          confEl.style.color = '#fbbf24';
-        }
-
-        card.style.display = 'block';
-        outcomeBar.style.display = 'flex';
-
-        const entry = {
-          id: Date.now() + Math.floor(Math.random() * 1000),
-          time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
-          pair: res.pair,
-          strategy: st.shortName,
-          direction: res.direction,
-          confidence: res.confidence,
-          timeframe: res.timeframe,
-          expiry: res.expiry,
-          recommended: res.recommended,
-          outcome: 'PENDING'
-        };
-        lastEntryId = entry.id;
-        history.unshift(entry);
-        if (history.length > 60) history.pop();
-        safeSet('po_sniper_5strat_history', JSON.stringify(history));
-        syncCurrentOutcomeButtons();
-        renderHistory();
-      }
-
-      async function analyzeChart() {
-        if (!currentImageBase64) return;
-        const apiKey = safeGet('po_gemini_key', '').trim();
-        if (!apiKey) {
-          openSettings();
-          return;
-        }
-
-        const analyzeBtn = document.getElementById('analyzeBtn');
-        analyzeBtn.disabled = true;
-        analyzeBtn.className = 'analyze-btn';
-        document.getElementById('btnText').textContent = 'АНАЛИЗ ПО СТРАТЕГИИ...';
-        hideError();
-
-        const model = safeGet('po_gemini_model', 'gemini-3.5-flash-lite');
-        const threshold = parseInt(safeGet('po_gemini_threshold', '78'), 10) || 78;
-        const st = STRATEGIES[selectedStrategy] || STRATEGIES.TREND_MA;
-
-        const prompt =
-          'Ты — осторожный алгоритм технического анализа для терминала Pocket Option. Цель пользователя — стабильный аккуратный доход с минимумом минусов.\n' +
-          'Режим рынка: ' + (marketType === 'OTC' ? 'OTC' : 'БИРЖА REAL') + '.\n' +
-          'Выбранная стратегия: "' + st.shortName + '" — ' + st.desc + '\n\n' +
-          'Правила:\n' +
-          '1. Выбери таймфрейм графика (timeframe) и время экспирации (expiry) ТОЛЬКО из значений: "1 мин", "5 мин", "10 мин" — под выбранную стратегию и структуру на скриншоте.\n' +
-          '2. Направление (direction): "ВВЕРХ", "ВНИЗ" или "ПРОПУСК".\n' +
-          '3. Если сетап не соответствует выбранной стратегии, рынок в грязном боковике/запиле, идёт резкий контртренд или картина неясная — ставь direction: "ПРОПУСК" и recommended: false.\n' +
-          '4. Вероятность (confidence): целое число от 35 до 92.\n' +
-          '5. Краткое пояснение reason (до 12 слов на русском).\n\n' +
-          'Ответь СТРОГО валидным JSON без markdown:\n' +
-          '{"pair":"EUR/USD","direction":"ВВЕРХ","confidence":80,"timeframe":"5 мин","expiry":"5 мин","recommended":true,"reason":"Откат по тренду MA без шума"}';
-
-        try {
-          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-            encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: currentMimeType, data: currentImageBase64 } }
-                ]
-              }],
-              generationConfig: {
-                temperature: 0.1,
-                responseMimeType: 'application/json'
-              }
-            })
-          });
-
-          const data = await response.json();
-          if (!response.ok) {
-            const apiMsg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + response.status);
-            if (response.status === 401) throw new Error('Ошибка ключа (401): ' + apiMsg);
-            if (response.status === 403 || apiMsg.toLowerCase().indexOf('location') !== -1) {
-              throw new Error('Региональный блок API (' + response.status + '): проверь VPN/сеть.');
-            }
-            throw new Error('Ошибка API (' + response.status + '): ' + apiMsg);
-          }
-
-          const rawText = data && data.candidates && data.candidates[0] &&
-            data.candidates[0].content && data.candidates[0].content.parts &&
-            data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-          if (!rawText) throw new Error('Пустой ответ от модели.');
-
-          const cleanJson = rawText.replace(/```json|```/g, '').trim();
-          const parsed = JSON.parse(cleanJson);
-
-          let conf = Math.max(35, Math.min(92, parseInt(parsed.confidence, 10) || 60));
-          let dir = normalizeDirection(parsed.direction);
-          const tf = normalizeMinutesLabel(parsed.timeframe, st.defaultTf);
-          const exp = normalizeMinutesLabel(parsed.expiry, st.defaultExp);
-
-          if (selectedStrategy === 'QUIET_SCALP' && conf < threshold + 2) {
-            dir = 'ПРОПУСК';
-          }
-          if (dir !== 'ПРОПУСК' && conf < threshold - 8) {
-            dir = 'ПРОПУСК';
-          }
-
-          const rec = dir !== 'ПРОПУСК' && conf >= threshold;
-          const reason = String(parsed.reason || '').trim() ||
-            (dir === 'ПРОПУСК'
-              ? 'Условия стратегии не подтверждены — лучше пропустить'
-              : (rec ? 'Сетап соответствует стратегии и порогу' : 'Вероятность ниже порога — вход осторожный'));
-
-          renderResult({
-            pair: String(parsed.pair || 'PO АССЕТ').trim() || 'PO АССЕТ',
-            direction: dir,
-            confidence: conf,
-            timeframe: tf,
-            expiry: exp,
-            recommended: rec,
-            reason: reason
-          });
-        } catch (err) {
-          const msg = (err && err.message) ? err.message : String(err);
-          if (msg.indexOf('Failed to fetch') !== -1) {
-            showError('Нет связи с сервером Google (Failed to fetch). Проверь интернет или VPN.');
-          } else {
-            showError(msg);
-          }
-        } finally {
-          analyzeBtn.disabled = false;
-          analyzeBtn.className = 'analyze-btn ready';
-          document.getElementById('btnText').textContent = 'АНАЛИЗИРОВАТЬ ГРАФИК';
-        }
-      }
-
-      const apiKeyInput = document.getElementById('apiKeyInput');
-      const modelSelect = document.getElementById('modelSelect');
-      const thresholdRange = document.getElementById('thresholdRange');
-      const rangeVal = document.getElementById('rangeVal');
-      const fileInput = document.getElementById('fileInput');
-
-      if (apiKeyInput) apiKeyInput.value = safeGet('po_gemini_key', '');
-      if (modelSelect) {
-        const savedModel = safeGet('po_gemini_model', 'gemini-3.5-flash-lite');
-        modelSelect.value = (savedModel === 'gemini-3.5-flash-lite' || savedModel === 'gemini-3.5-flash')
-          ? savedModel : 'gemini-3.5-flash-lite';
-      }
-      if (thresholdRange && rangeVal) {
-        const savedThr = safeGet('po_gemini_threshold', '78');
-        thresholdRange.value = savedThr;
-        rangeVal.textContent = savedThr + '%';
-        thresholdRange.addEventListener('input', function () {
-          rangeVal.textContent = thresholdRange.value + '%';
-        });
-      }
-
-      if (fileInput) {
-        fileInput.addEventListener('change', function (e) {
-          const file = e && e.target && e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function (ev) { loadImageFromDataUrl(ev.target.result, file.type); };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      document.addEventListener('click', function (e) {
-        const stratBtn = e.target.closest('.strat-btn[data-strat]');
-        if (stratBtn) {
-          const s = stratBtn.getAttribute('data-strat');
-          if (s) setStrategy(s);
-          return;
-        }
-
-        const actEl = e.target.closest('[data-action]');
-        if (!actEl) return;
-        const action = actEl.getAttribute('data-action');
-
-        if (action === 'open-settings') openSettings();
-        else if (action === 'close-settings') closeSettings();
-        else if (action === 'backdrop-close' && e.target === actEl) closeSettings();
-        else if (action === 'save-settings') saveSettings();
-        else if (action === 'market-real') setMarket('REAL');
-        else if (action === 'market-otc') setMarket('OTC');
-        else if (action === 'paste-clip') pasteFromClipboard();
-        else if (action === 'analyze') analyzeChart();
-        else if (action === 'cur-win' && lastEntryId) setItemOutcome(lastEntryId, 'WIN');
-        else if (action === 'cur-loss' && lastEntryId) setItemOutcome(lastEntryId, 'LOSS');
-        else if (action === 'reset-hist') clearHistory();
-        else if (action === 'hist-out') {
-          const id = Number(actEl.getAttribute('data-id'));
-          const out = actEl.getAttribute('data-out');
-          if (id && out) setItemOutcome(id, out);
-        }
-      });
-
-      setStrategy(selectedStrategy);
-      updateStatus();
-      renderHistory();
-      const tag = document.getElementById('runtimeTag');
-      if (tag) tag.textContent = '5 STRAT • 1/5/10M • READY';
-    })();
-  </script>
-</body>
-</html>
+          <div class="metric-
