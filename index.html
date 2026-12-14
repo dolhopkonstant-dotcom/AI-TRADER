@@ -164,7 +164,7 @@
     .metric-val { margin-top: 5px; font-size: 19px; font-weight: 900; color: #fff; }
     .val-up { color: #34d399; }
     .val-down { color: #fb7185; }
-    .val-tf { color: #38bdf8; }
+    .val-exp { color: #fbbf24; }
 
     .rec-box {
       margin-top: 10px; background: #020617; border: 1px solid #1e293b; border-radius: 12px;
@@ -265,10 +265,10 @@
           <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="none" viewBox="0 0 24 24" stroke="#34d399" stroke-width="1.8" style="margin:0 auto;">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          <div class="upload-title">Выбрать скрин Pocket Option</div>
-          <div class="upload-hint">Фильтр по MA и отсев флэта включены</div>
+          <div class="upload-title">Выбрать скрин M30</div>
+          <div class="upload-hint">Анализ M30 • Прогноз и сделка на 1 час</div>
         </div>
-        <img id="previewImg" class="preview-img" alt="График" />
+        <img id="previewImg" class="preview-img" alt="График M30" />
         <input id="fileInput" type="file" accept="image/*" style="display:none;" onchange="handleFile(event)" />
       </label>
 
@@ -276,14 +276,14 @@
     </div>
 
     <button id="analyzeBtn" type="button" class="analyze-btn" disabled onclick="analyzeChart()">
-      <span id="btnText">ЗАГРУЗИТЕ СКРИНШОТ</span>
+      <span id="btnText">ЗАГРУЗИТЕ СКРИНШОТ M30</span>
     </button>
 
     <div id="errorBox" class="error-box"></div>
 
     <div id="resultCard" class="card result-card">
       <div class="result-top">
-        <span class="result-label">СИГНАЛ ТЕРМИНАЛА</span>
+        <span class="result-label">ПРОГНОЗ НА 1 ЧАС (M30)</span>
         <span id="resPair" class="pair-badge">—</span>
       </div>
 
@@ -305,14 +305,14 @@
       </div>
 
       <div class="rec-box">
-        <span class="result-label">ТАЙМФРЕЙМ (1 / 5 / 10 МИН)</span>
-        <span id="resTimeframe" class="metric-val val-tf" style="margin:0;font-size:16px;">—</span>
+        <span class="result-label">ГРАФИК / СДЕЛКА</span>
+        <span class="metric-val val-exp" style="margin:0;font-size:15px;">M30 → 1 час</span>
       </div>
 
       <div id="resReason" class="reason-box">—</div>
 
       <div id="tradeOutcomeBar" class="outcome-bar">
-        <span style="font-size:12px;color:#94a3b8;">Итог сделки:</span>
+        <span style="font-size:12px;color:#94a3b8;">Итог сделки (1 час):</span>
         <div class="outcome-btns">
           <button type="button" class="btn-win" onclick="markOutcome('WIN')">+ ПЛЮС</button>
           <button type="button" class="btn-loss" onclick="markOutcome('LOSS')">- МИНУС</button>
@@ -383,7 +383,7 @@
     let marketType = 'REAL';
     let currentImageBase64 = null;
     let currentMimeType = 'image/jpeg';
-    let history = JSON.parse(localStorage.getItem('po_sniper_v5_history') || '[]');
+    let history = JSON.parse(localStorage.getItem('po_sniper_v6_1h_history') || '[]');
     let lastEntryId = null;
 
     const modalEl = document.getElementById('settingsModal');
@@ -439,304 +439,4 @@
 
     function updateStatus() {
       const key = (localStorage.getItem('po_gemini_key') || '').trim();
-      const dot = document.getElementById('statusDot');
-      const sub = document.getElementById('statusSub');
-      if (key.length > 10) {
-        dot.className = 'dot ok';
-        sub.textContent = 'GEMINI VISION READY';
-        sub.className = 'sub ok';
-      } else {
-        dot.className = 'dot';
-        sub.textContent = 'ВСТАВЬТЕ КЛЮЧ В НАСТРОЙКАХ';
-        sub.className = 'sub';
-      }
-    }
-
-    function setMarket(type) {
-      marketType = type;
-      document.getElementById('btnReal').className = type === 'REAL' ? 'market-btn active-real' : 'market-btn';
-      document.getElementById('btnOtc').className = type === 'OTC' ? 'market-btn active-otc' : 'market-btn';
-    }
-
-    function loadImageFromDataUrl(dataUrl, mime) {
-      currentMimeType = mime || 'image/jpeg';
-      currentImageBase64 = dataUrl.split(',')[1];
-      const img = document.getElementById('previewImg');
-      img.src = dataUrl;
-      img.style.display = 'block';
-      document.getElementById('uploadPlaceholder').style.display = 'none';
-      document.getElementById('errorBox').style.display = 'none';
-
-      const btn = document.getElementById('analyzeBtn');
-      btn.disabled = false;
-      btn.className = 'analyze-btn ready';
-      document.getElementById('btnText').textContent = 'АНАЛИЗИРОВАТЬ СКРИН';
-    }
-
-    function handleFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => loadImageFromDataUrl(e.target.result, file.type);
-      reader.readAsDataURL(file);
-    }
-
-    async function pasteFromClipboard() {
-      try {
-        const items = await navigator.clipboard.read();
-        for (const item of items) {
-          const imgType = item.types.find(t => t.startsWith('image/'));
-          if (imgType) {
-            const blob = await item.getType(imgType);
-            const reader = new FileReader();
-            reader.onload = e => loadImageFromDataUrl(e.target.result, imgType);
-            reader.readAsDataURL(blob);
-            return;
-          }
-        }
-        showError('В буфере обмена нет картинки. Сначала сделай скриншот.');
-      } catch (err) {
-        showError('Браузер запретил доступ к буферу. Выбери скрин через верхнее окно из галереи.');
-      }
-    }
-
-    function showError(msg) {
-      const box = document.getElementById('errorBox');
-      box.textContent = msg;
-      box.style.display = 'block';
-    }
-
-    function normalizeTimeframe(rawTf, conf) {
-      const s = String(rawTf || '').toLowerCase();
-      if (s.includes('10')) return '10 мин';
-      if (s.includes('5')) return '5 мин';
-      if (s.includes('1')) return '1 мин';
-      if (conf >= 82) return '10 мин';
-      if (conf >= 75) return '5 мин';
-      return '1 мин';
-    }
-
-    async function analyzeChart() {
-      if (!currentImageBase64) return;
-      const apiKey = (localStorage.getItem('po_gemini_key') || '').trim();
-      if (!apiKey) {
-        openSettings();
-        return;
-      }
-
-      const btn = document.getElementById('analyzeBtn');
-      const btnText = document.getElementById('btnText');
-      btn.disabled = true;
-      btn.className = 'analyze-btn';
-      btnText.textContent = 'АНАЛИЗ ГРАФИКА...';
-      document.getElementById('errorBox').style.display = 'none';
-
-      const model = localStorage.getItem('po_gemini_model') || 'gemini-3.5-flash-lite';
-      const threshold = parseInt(localStorage.getItem('po_gemini_threshold') || '75', 10);
-
-      const prompt = `Ты — строгий алгоритм технического анализа графиков из терминала Pocket Option.
-ЖЁСТКИЕ ПРАВИЛА ФИЛЬТРАЦИИ:
-1. Направление всегда указывай ТОЛЬКО "ВВЕРХ" или "ВНИЗ".
-2. Запрещено рекомендовать вход ПРОТИВ скользящей средней (MA/EMA):
-   - Если цена явно ниже скользящей средней и MA наклонена вниз — направление только "ВНИЗ" (попытка разворота вверх против MA не рекомендуется).
-   - Если цена явно выше скользящей средней и MA наклонена вверх — направление только "ВВЕРХ" (попытка разворота вниз против MA не рекомендуется).
-3. Если на графике выраженный ФЛЭТ (узкий боковик, свечи жмутся в горизонтальном коридоре или линия MA плоская и свечи постоянно её пересекают туда-сюда) — ставь flat: true и recommended: false (даже если уверенность кажется средней, снижай confidence ниже ${threshold}).
-4. Если на скриншоте не видна чёткая скользящая средняя или структура слишком шумная — ставь ma_aligned: false и recommended: false.
-5. Режим рынка: ${marketType === 'OTC' ? 'POCKET OPTION OTC (учитывай боковики/ложные пробои, но не давай рекомендацию при флэте или против явной MA)' : 'БИРЖА REAL (приоритет движения по тренду и скользящей средней, отсев флэта)'}.
-6. Таймфрейм подбирай строго из "1 мин", "5 мин" или "10 мин" под силу и устойчивость сигнала.
-7. Дай краткое пояснение reason (до 12 слов на русском: например, "Тренд и MA вверх, откат подтверждён" или "Флэт / боковик — вход не рекомендован").
-
-Ответь СТРОГО валидным JSON без markdown:
-{"pair":"CHF/JPY OTC","direction":"ВВЕРХ","confidence":80,"timeframe":"5 мин","flat":false,"ma_aligned":true,"recommended":true,"reason":"Цена выше MA, тренд вверх, флэта нет"}`;
-
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: currentMimeType, data: currentImageBase64 } }
-              ]
-            }],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: 'application/json'
-            }
-          })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          const apiMsg = data?.error?.message || `HTTP ${response.status}`;
-          if (response.status === 401) {
-            throw new Error(`Ошибка авторизации (401): ${apiMsg}. Проверь ключ в настройках.`);
-          }
-          if (apiMsg.toLowerCase().includes('location') || response.status === 403) {
-            throw new Error(`Региональный блок Google API (${response.status}): включи VPN/прокси.`);
-          }
-          throw new Error(`Ошибка Google API (${response.status}): ${apiMsg}`);
-        }
-
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('Пустой ответ от модели.');
-
-        const cleanJson = rawText.replace(/```json|```/g, '').trim();
-        const parsed = JSON.parse(cleanJson);
-
-        let conf = Math.max(40, Math.min(95, parseInt(parsed.confidence, 10) || 60));
-        const dir = String(parsed.direction || '').toUpperCase().includes('ВНИЗ') ? 'ВНИЗ' : 'ВВЕРХ';
-        const isFlat = Boolean(parsed.flat);
-        const maAligned = parsed.ma_aligned !== false;
-
-        let reason = String(parsed.reason || '').trim();
-        if (isFlat) {
-          conf = Math.min(conf, threshold - 5);
-          reason = reason || 'Обнаружен флэт / боковик — вход не рекомендован';
-        } else if (!maAligned) {
-          conf = Math.min(conf, threshold - 4);
-          reason = reason || 'Нет подтверждения по скользящей средней — не рекомендовано';
-        } else if (!reason) {
-          reason = conf >= threshold ? 'Сигнал по тренду и MA, флэта нет' : 'Вероятность ниже порога фильтра';
-        }
-
-        conf = Math.max(35, Math.min(95, conf));
-        const tf = normalizeTimeframe(parsed.timeframe, conf);
-        const rec = !isFlat && maAligned && conf >= threshold;
-
-        renderResult({
-          pair: parsed.pair || 'PO АССЕТ',
-          direction: dir,
-          confidence: conf,
-          timeframe: tf,
-          recommended: rec,
-          reason
-        });
-      } catch (err) {
-        if (err.message.includes('Failed to fetch')) {
-          showError('Нет связи с сервером Google (Failed to fetch). Проверь интернет или включи VPN.');
-        } else {
-          showError(err.message);
-        }
-      } finally {
-        btn.disabled = false;
-        btn.className = 'analyze-btn ready';
-        btnText.textContent = 'АНАЛИЗИРОВАТЬ СКРИН';
-      }
-    }
-
-    function renderResult(res) {
-      const card = document.getElementById('resultCard');
-      const dirEl = document.getElementById('resDirection');
-      const confEl = document.getElementById('resConfidence');
-      const recEl = document.getElementById('resRecommended');
-      const tfEl = document.getElementById('resTimeframe');
-      const pairEl = document.getElementById('resPair');
-      const reasonEl = document.getElementById('resReason');
-      const outcomeBar = document.getElementById('tradeOutcomeBar');
-
-      pairEl.textContent = `${res.pair} • ${marketType}`;
-      confEl.textContent = `${res.confidence}%`;
-      tfEl.textContent = res.timeframe;
-      reasonEl.textContent = res.reason;
-
-      if (res.direction === 'ВВЕРХ') {
-        dirEl.textContent = '▲ ВВЕРХ';
-        dirEl.className = 'metric-val val-up';
-        card.className = 'card result-card up';
-      } else {
-        dirEl.textContent = '▼ ВНИЗ';
-        dirEl.className = 'metric-val val-down';
-        card.className = 'card result-card down';
-      }
-
-      if (res.recommended) {
-        recEl.textContent = 'РЕКОМЕНДОВАНО';
-        recEl.className = 'rec-badge rec-yes';
-        confEl.className = 'metric-val val-up';
-        confEl.style.color = '';
-      } else {
-        recEl.textContent = 'НЕ РЕКОМЕНДОВАНО';
-        recEl.className = 'rec-badge rec-no';
-        confEl.className = 'metric-val';
-        confEl.style.color = '#fbbf24';
-      }
-
-      card.style.display = 'block';
-      outcomeBar.style.display = 'flex';
-
-      const entry = {
-        id: Date.now(),
-        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
-        pair: res.pair,
-        direction: res.direction,
-        confidence: res.confidence,
-        timeframe: res.timeframe,
-        recommended: res.recommended,
-        outcome: 'PENDING'
-      };
-      lastEntryId = entry.id;
-      history.unshift(entry);
-      if (history.length > 40) history.pop();
-      localStorage.setItem('po_sniper_v5_history', JSON.stringify(history));
-      renderHistory();
-    }
-
-    function markOutcome(status) {
-      const item = history.find(h => h.id === lastEntryId);
-      if (item) {
-        item.outcome = status;
-        localStorage.setItem('po_sniper_v5_history', JSON.stringify(history));
-        renderHistory();
-        document.getElementById('tradeOutcomeBar').style.display = 'none';
-      }
-    }
-
-    function clearHistory() {
-      history = [];
-      localStorage.removeItem('po_sniper_v5_history');
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const checks = history.length;
-      const entries = history.filter(h => h.recommended).length;
-      const wins = history.filter(h => h.outcome === 'WIN').length;
-      const losses = history.filter(h => h.outcome === 'LOSS').length;
-      const closed = wins + losses;
-      const wr = closed > 0 ? Math.round((wins / closed) * 100) : 0;
-
-      document.getElementById('statChecks').textContent = checks;
-      document.getElementById('statEntries').textContent = entries;
-      document.getElementById('statWinrate').textContent = wr + '%';
-
-      const list = document.getElementById('historyList');
-      if (history.length === 0) {
-        list.innerHTML = '<div class="history-empty">Журнал сигналов пуст</div>';
-        return;
-      }
-
-      list.innerHTML = history.slice(0, 12).map(h => {
-        const col = h.direction === 'ВВЕРХ' ? '#34d399' : '#fb7185';
-        const mark = h.recommended ? 'РЕК' : 'НЕ РЕК';
-        const tag = h.outcome === 'WIN' ? ' [+]' : h.outcome === 'LOSS' ? ' [-]' : '';
-        return `
-          <div class="history-item">
-            <div>
-              <span style="color:#64748b;font-family:monospace;margin-right:6px;">${h.time}</span>
-              <strong style="color:#e2e8f0;">${h.pair}</strong>
-              <span style="color:#64748b;margin-left:4px;">${h.timeframe}</span>
-            </div>
-            <div style="font-weight:700;color:${col};">
-              ${h.direction} • ${h.confidence}% • ${mark}${tag}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-  </script>
-</body>
-</html>
+      const dot = d
